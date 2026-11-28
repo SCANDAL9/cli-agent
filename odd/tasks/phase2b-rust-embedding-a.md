@@ -78,7 +78,7 @@ Checks: cargo test; cargo fmt --check; cargo clippy; release build; Maturin buil
 
 ## Tasks
 
-- T1 — Isolated NixOS toolchain and paired Python/hash_cache methodology; S1-S2; inline; complete; commit: see L3.
+- T1 — Isolated NixOS toolchain and paired Python/hash_cache methodology; S1-S2; inline; complete; commit: 0abe03ce7dd9.
 - T2 — Rust core with CPython-compatible numerical behavior and golden tests; S3,S5; inline; pending; commit: none.
 - T3 — PyO3 single/batch APIs and isolated build/import; S4; inline; pending; commit: none.
 - T4 — Differential, JSON, search, performance, memory, and event-loop experiments; S2,S5-S6; inline; pending; commit: none.
@@ -225,3 +225,7 @@ Presenta los resultados, limitaciones, problemas encontrados y recomendaciones. 
 ### L3 — T1 implementation and methodology evidence
 
 2026-11-28: Added a pinned project-local Nix devShell and entered it successfully. Toolchain: NixOS 26.11.20261020.02c087f; rustc 1.99.1; Cargo 1.99.0; Rustfmt 1.10.0; Clippy 0.1.99; Maturin 1.15.0; existing venv CPython 3.12.15. Added a seeded interleaved benchmark runner and ran 30 paired blocks after 3 warmups on the exact 44-file/814-chunk Phase 0 corpus (SHA256 f67585e0f39ac34fcd7d7e991360b497bdc3f2f1769a18e23b5998c69954f1cc). Original Python median was 636.086 ms; hash_cache was 392.674 ms; paired median candidate-minus-reference was -219.528 ms. The unchanged _expand_tokens schedule control had a paired median delta of -0.730 ms and MAD 31.156 ms, supporting order/load noise rather than an algorithm difference. Full-search on one shared 814-golden-vector SQLite DB produced identical results for reference, hash_cache query embedding, and precomputed query embeddings. Paired median hash_cache-minus-reference was +6.733 ms (MAD 18.141 ms); the historical 50.9 ms regression was not reproduced and is not attributable to hash_cache from this control. Search DB logical content and both historical Phase 1B artifact hashes were unchanged. The host reported powersave governor, ~1.6 GHz sampled frequency, and load averages around 5.7-7.3; sensors are coarse snapshots. Methodology unit tests: RED for the missing runner, then GREEN (4 passed). Cargo registry access has not been used; Cargo dependencies/build remain pending explicit authorization for crates.io access.
+
+### L4 — T1 work-unit commit
+
+T1 implementation and methodology results are committed as 0abe03ce7dd9 (feat(experiments): add Phase 2B benchmark methodology). This commit contains only the isolated Nix environment, methodology harness/test, its Phase 2B evidence JSON, and this feature task document.
