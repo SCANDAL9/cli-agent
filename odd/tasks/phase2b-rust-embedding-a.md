@@ -79,7 +79,7 @@ Checks: cargo test; cargo fmt --check; cargo clippy; release build; Maturin buil
 ## Tasks
 
 - T1 — Isolated NixOS toolchain and paired Python/hash_cache methodology; S1-S2; inline; complete; commit: 0abe03ce7dd9.
-- T2 — Rust core with CPython-compatible numerical behavior and golden tests; S3,S5; inline; pending; commit: none.
+- T2 — Rust core with CPython-compatible numerical behavior and golden tests; S3,S5; inline; complete; commit: 1615ebc6e2b8.
 - T3 — PyO3 single/batch APIs and isolated build/import; S4; inline; pending; commit: none.
 - T4 — Differential, JSON, search, performance, memory, and event-loop experiments; S2,S5-S6; inline; pending; commit: none.
 - T5 — Final validation and report/results/learning artifacts; S7; inline; pending; commit: none.
@@ -233,3 +233,7 @@ T1 implementation and methodology results are committed as 0abe03ce7dd9 (feat(ex
 ### L5 — Cargo registry authorization
 
 2026-11-28: The user explicitly authorized Cargo to access crates.io and download the public dependencies selected for this isolated prototype into a local Cargo cache, without credentials or publishing. The cache is isolated at /tmp/cli-agent-phase2b-cargo-home.
+
+### L6 — T2 Rust core implementation and verification
+
+2026-11-28: Implemented the standalone embedding-core crate, exact MD5 big-endian u128 hashing, ordered f64 bucket accumulation, attenuation, signed dimension edge cases, fallible vector reservation, and CPython 3.12-compatible Neumaier compensation for normalization. The version-pinned dependency is md-5 0.11.0 with Cargo.lock tracking its digest support crates. The algorithm was checked against CPython 3.12.15's own builtin_sum source (v3.12.15/Python/bltinmodule.c, float loop and final compensation) and the runtime result sum([1e16, 1.0, -1e16]) == 1.0. RED was the expected unresolved-core API failure; GREEN: 5 core tests passed in debug and release; cargo fmt --check and clippy -D warnings passed. No project-owned unsafe code or production edits.
