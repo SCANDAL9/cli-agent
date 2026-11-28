@@ -89,11 +89,11 @@ Checks: Audit commit paths and final status against the initial dirty-worktree i
 ## Tasks
 
 - T1 — Freeze Unicode/text-stage contract and document Python/Rust behavior before tokenizer code; S1,S3-S4; inline; complete; commit: b29aa12.
-- T2 — Implement B core tokenizer/streaming expansion and keep A stable; S2-S3; inline; pending; commit: none.
-- T3 — Add PyO3 text APIs and stage/persistence/search differential tests; S2,S4; inline; pending; commit: none.
-- T4 — Build interleaved A/B benchmark matrix, microbatch, and memory measurements; S5-S6; inline; pending; commit: none.
-- T5 — Perform read-only search critical-path audit and report artifact; S6-S7; inline; pending; commit: none.
-- T6 — Finish report/results/learning docs and final validation/scope audit; S7-S8; inline; pending; commit: none.
+- T2 — Implement B core tokenizer/streaming expansion and keep A stable; S2-S3; inline; complete; commit: 158624c.
+- T3 — Add PyO3 text APIs and stage/persistence/search differential tests; S2,S4; inline; complete; commit: 158624c.
+- T4 — Build interleaved A/B benchmark matrix, microbatch, and memory measurements; S5-S6; inline; complete; commit: a1be4b7.
+- T5 — Perform read-only search critical-path audit and report artifact; S6-S7; inline; complete; commit: a1be4b7.
+- T6 — Finish report/results/learning docs and final validation/scope audit; S7-S8; inline; complete; commit: 3783a46.
 
 ## Log
 
@@ -254,3 +254,15 @@ Presenta los resultados y espera mi aprobación antes de iniciar experimentos de
 ### L3 — T1 Unicode specification work-unit commit
 
 2026-11-28: Added `experiments/rust_embeddings/UNICODE_COMPATIBILITY.md` and froze the discovered Python 3.12.15/UCD15 versus Rust 1.99.1/UCD17 differences before tokenizer implementation. The note documents ASCII regex semantics, the 55 scalar mapping differences, the Final_Sigma property-version counterexample, isolated surrogates, and the proposed no-new-crate compatibility boundary. `git diff --cached --check` passed. Work-unit commit: b29aa12 (`docs(experiments): specify Unicode compatibility for embeddings`). Risk: none; docs/plan only.
+
+### L4 — T2/T3 Prototype B implementation and differential evidence
+
+2026-11-28: Added the independent full-text Rust core and PyO3 APIs, reusing the Phase 2B accumulator; generated UCD15 contextual-property ranges and pinned lowercase compatibility; added stage-by-stage, seeded, surrogate, invalid-input, persisted-row, and full-search tests. Prototype A remains independently buildable. Rust workspace tests/fmt/Clippy/release examples passed; the CPython 3.12.15 reference and Phase 2B differential suites are included in the final validation. Known custom `__index__` dimensions behavior is explicitly pinned as a mismatch, so no unrestricted equivalence is claimed. Work-unit commit: 158624c (`feat(experiments): add full-text Rust embedding prototype B`). Risk: item 3 (experimental PyO3 API and shared accumulator behavior); isolated scope and differential tests cover the requested compatibility contract.
+
+### L5 — T4/T5 randomized benchmark, memory probes, and read-only search audit
+
+2026-11-28: Added the release-mode paired/interleaved A/B/Python/native-core matrix, individual/microbatch/full-batch cases, expansion-only probes, full indexing/search checks, and read-only SQLite/JSON/cosine/ranking/result-construction attribution. The initial Python `ru_maxrss` deltas were invalid because imports had already set the high-water mark; their exact outputs were archived under `artifacts/performance/phase2c/probes/initial_ru_maxrss/`, and only memory probes were rerun using parent-sampled post-import RSS baselines. T5 retains the search audit as diagnostics, not an optimization. Harness tests passed. Work-unit commit: a1be4b7 (`test(experiments): benchmark Phase 2C pipeline and search`). Risk: none; SQLite writes are confined to disposable temporary fixture databases, and the production search path was read-only.
+
+### L6 — T6 measured report, learning guide, and close-out checks
+
+2026-11-28: Generated `artifacts/performance/phase2c/{report.md,results.json,learning.md}` and preserved the superseded first-attempt artifacts under `probes/initial_ru_maxrss/`. On the 814-chunk corpus, B PyO3 batch median was 102.003 ms vs Python 623.708 ms and A batch 301.047 ms; end-to-end B indexing was 1861.1 ms vs Python 2456.4 ms; search bundles remained near 286–293 ms across providers. Full-batch Python-traced peak was 23.56 MiB for A vs 1.78 MiB for B. Search audit attributed the largest per-query stages to JSON decode (~36 ms) and cosine (~25–37 ms), while query embedding/ranking/result dictionaries were small. Overall equivalence remains false because `IndexDimension().__index__` behavior differs; no integration/concurrency work followed. Final validation: Rust workspace tests (5 accumulator + 8 B core) pass, fmt/clippy/release examples pass, Phase 2B/2C and relevant search/storage tests report 108 passed/1 skipped, Ruff check/format pass, documented learning example imports and matches individual/batch output, JSON parses and regenerates the report exactly, historical Phase 0/1B/2B hashes match, archived initial attempt hash matches, and production search/main packaging/storage schema have no new diff. Work-unit commit: 3783a46 (`docs(performance): report Phase 2C Rust embedding results`). Risk: none; only requested experimental/report artifacts changed.
