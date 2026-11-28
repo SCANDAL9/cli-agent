@@ -1,0 +1,2047 @@
+{
+  "schema_version": "2.0",
+  "captured_at_utc": "2026-11-28T19:39:14.268035+00:00",
+  "methodology": {
+    "seed": {
+      "embedding": 2826278,
+      "expansion": 2826279,
+      "search": 2826280
+    },
+    "repetitions": 30,
+    "warmups": 3,
+    "paired_randomized_interleaving": true,
+    "timing_instrumentation": "perf_counter_ns + process_time_ns only; digest checks outside timed intervals",
+    "environment_before": {
+      "platform": "Linux-6.18.57-x86_64-with-glibc2.44",
+      "processor": null,
+      "load_average_1_5_15": [
+        4.9365234375,
+        6.47705078125,
+        6.6533203125
+      ],
+      "cpu_frequency_khz": 1600016,
+      "cpu_governor": "powersave",
+      "thermal_celsius": [
+        {
+          "sensor": "thermal_zone0",
+          "value": 20.0
+        },
+        {
+          "sensor": "thermal_zone1",
+          "value": 49.05
+        },
+        {
+          "sensor": "thermal_zone2",
+          "value": 49.05
+        },
+        {
+          "sensor": "thermal_zone3",
+          "value": 46.05
+        },
+        {
+          "sensor": "thermal_zone4",
+          "value": 44.05
+        },
+        {
+          "sensor": "thermal_zone5",
+          "value": 27.8
+        },
+        {
+          "sensor": "thermal_zone6",
+          "value": 48.05
+        },
+        {
+          "sensor": "thermal_zone7",
+          "value": 48.0
+        },
+        {
+          "sensor": "thermal_zone8",
+          "value": 48.0
+        },
+        {
+          "sensor": "thermal_zone9",
+          "value": 52.0
+        }
+      ]
+    },
+    "environment_after": {
+      "platform": "Linux-6.18.57-x86_64-with-glibc2.44",
+      "processor": null,
+      "load_average_1_5_15": [
+        8.46875,
+        7.251953125,
+        6.9130859375
+      ],
+      "cpu_frequency_khz": 1600000,
+      "cpu_governor": "powersave",
+      "thermal_celsius": [
+        {
+          "sensor": "thermal_zone0",
+          "value": 20.0
+        },
+        {
+          "sensor": "thermal_zone1",
+          "value": 50.05
+        },
+        {
+          "sensor": "thermal_zone2",
+          "value": 49.05
+        },
+        {
+          "sensor": "thermal_zone3",
+          "value": 47.05
+        },
+        {
+          "sensor": "thermal_zone4",
+          "value": 44.05
+        },
+        {
+          "sensor": "thermal_zone5",
+          "value": 27.8
+        },
+        {
+          "sensor": "thermal_zone6",
+          "value": 50.05
+        },
+        {
+          "sensor": "thermal_zone7",
+          "value": 50.0
+        },
+        {
+          "sensor": "thermal_zone8",
+          "value": 50.0
+        },
+        {
+          "sensor": "thermal_zone9",
+          "value": 51.0
+        }
+      ]
+    },
+    "python": "3.12.15 (main, Oct 14 2026, 01:05:27) [Clang 23.1.3 ]",
+    "python_executable": "/home/chayomi/Descargas/Proyectos/cli-agent/.venv/bin/python",
+    "os": "Linux-6.18.57-x86_64-with-glibc2.44",
+    "repository": {
+      "commit": "cec42313b920a080076205cf10a395fe4baa74b7",
+      "branch": "feat/wave6-implementation",
+      "search_py_sha256": "4c39af0a1d71844c75cd98841e09da80536d2617e88ce934d498b7b438ae0313",
+      "relevant_search_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "relevant_search_diff_bytes": 0
+    }
+  },
+  "workload": {
+    "file_count": 44,
+    "chunk_count": 814,
+    "corpus_sha256": "f67585e0f39ac34fcd7d7e991360b497bdc3f2f1769a18e23b5998c69954f1cc",
+    "phase0_commit": "cec42313b920a080076205cf10a395fe4baa74b7",
+    "phase0_corpus_sha256": "f67585e0f39ac34fcd7d7e991360b497bdc3f2f1769a18e23b5998c69954f1cc"
+  },
+  "python_variant_comparison": {
+    "embedding": {
+      "case": "embed_texts:814-phase0-chunks",
+      "seed": 2826278,
+      "repetitions": 30,
+      "warmups": 3,
+      "warmup_order": [
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_original",
+          "python_hash_cache"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ]
+      ],
+      "measured_order": [
+        [
+          "python_original",
+          "python_hash_cache"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_original",
+          "python_hash_cache"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_original",
+          "python_hash_cache"
+        ],
+        [
+          "python_original",
+          "python_hash_cache"
+        ],
+        [
+          "python_original",
+          "python_hash_cache"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_original",
+          "python_hash_cache"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_original",
+          "python_hash_cache"
+        ],
+        [
+          "python_original",
+          "python_hash_cache"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_original",
+          "python_hash_cache"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_original",
+          "python_hash_cache"
+        ],
+        [
+          "python_original",
+          "python_hash_cache"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_original",
+          "python_hash_cache"
+        ],
+        [
+          "python_original",
+          "python_hash_cache"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ],
+        [
+          "python_hash_cache",
+          "python_original"
+        ]
+      ],
+      "require_equal_outputs": true,
+      "expected_output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f",
+      "paired_baseline_variant": "python_original",
+      "paired_comparisons": {
+        "python_hash_cache": {
+          "interpretation": "negative candidate_minus_baseline means candidate is faster",
+          "candidate_minus_baseline_wall_ns": {
+            "n": 30,
+            "median": -219528167.0,
+            "p95": -130747922,
+            "mad": 30732547.0,
+            "q1": -252262727.5,
+            "q3": -189769034.5,
+            "iqr": 62493693.0,
+            "min": -308852571,
+            "max": -120222441
+          },
+          "candidate_minus_baseline_process_cpu_ns": {
+            "n": 30,
+            "median": -213148004.5,
+            "p95": -142622675,
+            "mad": 23796360.0,
+            "q1": -237296388.25,
+            "q3": -190326448.25,
+            "iqr": 46969940.0,
+            "min": -293108972,
+            "max": -136139424
+          },
+          "baseline_over_candidate_speedup_ratio": {
+            "n": 30,
+            "median": 1.5355636355967024,
+            "p95": 1.7844360342618184,
+            "mad": 0.07167443338047796,
+            "q1": 1.4855102275241403,
+            "q3": 1.6239898757205158,
+            "iqr": 0.13847964819637548,
+            "min": 1.252311805626961,
+            "max": 1.841159776317629
+          },
+          "candidate_was_first_blocks": 17,
+          "baseline_was_first_blocks": 13
+        }
+      },
+      "variants": {
+        "python_original": {
+          "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f",
+          "wall_ns": {
+            "n": 30,
+            "median": 636085591.0,
+            "p95": 745776707,
+            "mad": 57542291.5,
+            "q1": 577645816.75,
+            "q3": 680268080.25,
+            "iqr": 102622263.5,
+            "min": 559113404,
+            "max": 749762258
+          },
+          "process_cpu_ns": {
+            "n": 30,
+            "median": 613333516.5,
+            "p95": 709793871,
+            "mad": 45860716.0,
+            "q1": 570281606.25,
+            "q3": 665633300.0,
+            "iqr": 95351693.75,
+            "min": 546336609,
+            "max": 715444504
+          },
+          "raw_samples": [
+            {
+              "wall_ns": 596706055,
+              "process_cpu_ns": 565308789,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 647707155,
+              "process_cpu_ns": 633394234,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 708366600,
+              "process_cpu_ns": 694173546,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 632183446,
+              "process_cpu_ns": 603625676,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 669007395,
+              "process_cpu_ns": 643373757,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 668070655,
+              "process_cpu_ns": 641597472,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 668117941,
+              "process_cpu_ns": 656963690,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 684021642,
+              "process_cpu_ns": 668523170,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 576748334,
+              "process_cpu_ns": 572215989,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 561789135,
+              "process_cpu_ns": 557722508,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 560119322,
+              "process_cpu_ns": 555996855,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 563440901,
+              "process_cpu_ns": 559517476,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 559113404,
+              "process_cpu_ns": 555002618,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 639987736,
+              "process_cpu_ns": 625443766,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 646544125,
+              "process_cpu_ns": 618186936,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 599213344,
+              "process_cpu_ns": 585154863,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 561388959,
+              "process_cpu_ns": 546336609,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 648216009,
+              "process_cpu_ns": 623122493,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 568170610,
+              "process_cpu_ns": 563760835,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 603237961,
+              "process_cpu_ns": 586254314,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 575002379,
+              "process_cpu_ns": 569636812,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 591412292,
+              "process_cpu_ns": 573245141,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 618012826,
+              "process_cpu_ns": 608480097,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 580338265,
+              "process_cpu_ns": 576190833,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 702578200,
+              "process_cpu_ns": 683781045,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 722310788,
+              "process_cpu_ns": 700456682,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 749762258,
+              "process_cpu_ns": 709793871,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 737035581,
+              "process_cpu_ns": 701878946,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 732128880,
+              "process_cpu_ns": 700591797,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 745776707,
+              "process_cpu_ns": 715444504,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            }
+          ]
+        },
+        "python_hash_cache": {
+          "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f",
+          "wall_ns": {
+            "n": 30,
+            "median": 392673991.5,
+            "p95": 514231716,
+            "mad": 31599930.0,
+            "q1": 369866133.75,
+            "q3": 474613524.5,
+            "iqr": 104747390.75,
+            "min": 349563257,
+            "max": 541651252
+          },
+          "process_cpu_ns": {
+            "n": 30,
+            "median": 387323271.5,
+            "p95": 494899509,
+            "mad": 29735889.0,
+            "q1": 366672884.5,
+            "q3": 440392427.5,
+            "iqr": 73719543.0,
+            "min": 346929085,
+            "max": 496919226
+          },
+          "raw_samples": [
+            {
+              "wall_ns": 476483614,
+              "process_cpu_ns": 429169365,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 469003256,
+              "process_cpu_ns": 442115304,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 443977891,
+              "process_cpu_ns": 435223798,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 359773027,
+              "process_cpu_ns": 354265864,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 409430790,
+              "process_cpu_ns": 389598631,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 380803986,
+              "process_cpu_ns": 377291772,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 486382126,
+              "process_cpu_ns": 462826904,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 541651252,
+              "process_cpu_ns": 496919226,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 446000412,
+              "process_cpu_ns": 429593314,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 362375096,
+              "process_cpu_ns": 359440674,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 349563257,
+              "process_cpu_ns": 346929085,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 377129116,
+              "process_cpu_ns": 374014697,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 370031718,
+              "process_cpu_ns": 366533754,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 374930352,
+              "process_cpu_ns": 371832775,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 351161335,
+              "process_cpu_ns": 348446016,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 410703790,
+              "process_cpu_ns": 401343920,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 358997072,
+              "process_cpu_ns": 355734091,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 393299580,
+              "process_cpu_ns": 389140351,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 376339530,
+              "process_cpu_ns": 373526410,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 369810939,
+              "process_cpu_ns": 367090276,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 363867045,
+              "process_cpu_ns": 359985821,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 388874697,
+              "process_cpu_ns": 385506192,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 392048403,
+              "process_cpu_ns": 377243621,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 367246354,
+              "process_cpu_ns": 364216208,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 393725629,
+              "process_cpu_ns": 390672073,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 484291251,
+              "process_cpu_ns": 471109894,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 514231716,
+              "process_cpu_ns": 494899509,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 496161253,
+              "process_cpu_ns": 487557562,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 492812575,
+              "process_cpu_ns": 482647388,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            },
+            {
+              "wall_ns": 501475084,
+              "process_cpu_ns": 477043367,
+              "output_sha256": "c7fcc8d2aab37eacaa2e472d06c345e5ada4429139b077a0dd06040b10896b0f"
+            }
+          ]
+        }
+      }
+    },
+    "unchanged_expansion_function_schedule_control": {
+      "case": "expand_tokens:814-phase0-chunks",
+      "seed": 2826279,
+      "repetitions": 30,
+      "warmups": 3,
+      "warmup_order": [
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "reference_schedule",
+          "hash_cache_schedule"
+        ],
+        [
+          "reference_schedule",
+          "hash_cache_schedule"
+        ]
+      ],
+      "measured_order": [
+        [
+          "reference_schedule",
+          "hash_cache_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "reference_schedule",
+          "hash_cache_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "reference_schedule",
+          "hash_cache_schedule"
+        ],
+        [
+          "reference_schedule",
+          "hash_cache_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "reference_schedule",
+          "hash_cache_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "reference_schedule",
+          "hash_cache_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "reference_schedule",
+          "hash_cache_schedule"
+        ],
+        [
+          "reference_schedule",
+          "hash_cache_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "reference_schedule",
+          "hash_cache_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "reference_schedule",
+          "hash_cache_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "reference_schedule",
+          "hash_cache_schedule"
+        ],
+        [
+          "reference_schedule",
+          "hash_cache_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ],
+        [
+          "reference_schedule",
+          "hash_cache_schedule"
+        ],
+        [
+          "hash_cache_schedule",
+          "reference_schedule"
+        ]
+      ],
+      "require_equal_outputs": true,
+      "expected_output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460",
+      "paired_baseline_variant": "reference_schedule",
+      "paired_comparisons": {
+        "hash_cache_schedule": {
+          "interpretation": "negative candidate_minus_baseline means candidate is faster",
+          "candidate_minus_baseline_wall_ns": {
+            "n": 30,
+            "median": -729755.5,
+            "p95": 67267145,
+            "mad": 31155750.0,
+            "q1": -21417202.0,
+            "q3": 35502761.0,
+            "iqr": 56919963.0,
+            "min": -53913780,
+            "max": 85069828
+          },
+          "candidate_minus_baseline_process_cpu_ns": {
+            "n": 30,
+            "median": 5701614.5,
+            "p95": 66984605,
+            "mad": 29105147.0,
+            "q1": -22660494.5,
+            "q3": 32786928.0,
+            "iqr": 55447422.5,
+            "min": -60463428,
+            "max": 79219459
+          },
+          "baseline_over_candidate_speedup_ratio": {
+            "n": 30,
+            "median": 1.0025900934502117,
+            "p95": 1.203190997694236,
+            "mad": 0.10595027531444046,
+            "q1": 0.8711996931634088,
+            "q3": 1.0806031096313897,
+            "iqr": 0.20940341646798089,
+            "min": 0.7004444301620906,
+            "max": 1.245261822408226
+          },
+          "candidate_was_first_blocks": 17,
+          "baseline_was_first_blocks": 13
+        }
+      },
+      "variants": {
+        "reference_schedule": {
+          "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460",
+          "wall_ns": {
+            "n": 30,
+            "median": 268641504.0,
+            "p95": 317805919,
+            "mad": 15472401.0,
+            "q1": 253112841.5,
+            "q3": 281146239.75,
+            "iqr": 28033398.25,
+            "min": 198916973,
+            "max": 323843474
+          },
+          "process_cpu_ns": {
+            "n": 30,
+            "median": 256247011.5,
+            "p95": 309294835,
+            "mad": 19601354.0,
+            "q1": 237608257.5,
+            "q3": 274812257.25,
+            "iqr": 37203999.75,
+            "min": 196958110,
+            "max": 312958821
+          },
+          "raw_samples": [
+            {
+              "wall_ns": 245983258,
+              "process_cpu_ns": 236653095,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 262904318,
+              "process_cpu_ns": 240473745,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 273725581,
+              "process_cpu_ns": 268696876,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 260966593,
+              "process_cpu_ns": 247575364,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 288969231,
+              "process_cpu_ns": 285600962,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 265924281,
+              "process_cpu_ns": 259117958,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 273735110,
+              "process_cpu_ns": 265499422,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 260133316,
+              "process_cpu_ns": 252464657,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 288896360,
+              "process_cpu_ns": 285660592,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 276121240,
+              "process_cpu_ns": 271681620,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 278891090,
+              "process_cpu_ns": 275855803,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 281445758,
+              "process_cpu_ns": 261478276,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 231851066,
+              "process_cpu_ns": 224058299,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 238962623,
+              "process_cpu_ns": 226369608,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 253408328,
+              "process_cpu_ns": 249464338,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 271358727,
+              "process_cpu_ns": 253376065,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 253056580,
+              "process_cpu_ns": 244029208,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 227790349,
+              "process_cpu_ns": 222967134,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 280247685,
+              "process_cpu_ns": 259897863,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 198916973,
+              "process_cpu_ns": 196958110,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 260124532,
+              "process_cpu_ns": 252291230,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 317805919,
+              "process_cpu_ns": 309294835,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 205249329,
+              "process_cpu_ns": 196997802,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 285405042,
+              "process_cpu_ns": 278971663,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 275136819,
+              "process_cpu_ns": 261377962,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 297854896,
+              "process_cpu_ns": 278286860,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 227500180,
+              "process_cpu_ns": 216452730,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 288655065,
+              "process_cpu_ns": 279628944,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 323843474,
+              "process_cpu_ns": 312958821,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 253281626,
+              "process_cpu_ns": 233430830,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            }
+          ]
+        },
+        "hash_cache_schedule": {
+          "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460",
+          "wall_ns": {
+            "n": 30,
+            "median": 268667613.0,
+            "p95": 311761918,
+            "mad": 10696798.5,
+            "q1": 258308608.75,
+            "q3": 278540007.75,
+            "iqr": 20231399.0,
+            "min": 218624977,
+            "max": 321886755
+          },
+          "process_cpu_ns": {
+            "n": 30,
+            "median": 261914418.0,
+            "p95": 295526896,
+            "mad": 12042132.5,
+            "q1": 248331765.25,
+            "q3": 269425189.75,
+            "iqr": 21093424.5,
+            "min": 209912798,
+            "max": 316764888
+          },
+          "raw_samples": [
+            {
+              "wall_ns": 297310823,
+              "process_cpu_ns": 292270586,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 218624977,
+              "process_cpu_ns": 209912798,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 321886755,
+              "process_cpu_ns": 316764888,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 273792807,
+              "process_cpu_ns": 255826361,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 267242698,
+              "process_cpu_ns": 260166813,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 268607986,
+              "process_cpu_ns": 264270604,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 219821330,
+              "process_cpu_ns": 213494284,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 251486305,
+              "process_cpu_ns": 238233613,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 268727240,
+              "process_cpu_ns": 264149909,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 311761918,
+              "process_cpu_ns": 295526896,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 256163378,
+              "process_cpu_ns": 252812038,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 260956549,
+              "process_cpu_ns": 248165218,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 276242013,
+              "process_cpu_ns": 272915672,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 306229768,
+              "process_cpu_ns": 268668760,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 243816935,
+              "process_cpu_ns": 233361126,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 272445547,
+              "process_cpu_ns": 263662023,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 278819559,
+              "process_cpu_ns": 269677333,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 267651402,
+              "process_cpu_ns": 258133663,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 277701354,
+              "process_cpu_ns": 266148446,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 283986801,
+              "process_cpu_ns": 276177569,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 253712155,
+              "process_cpu_ns": 243934017,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 264135885,
+              "process_cpu_ns": 248831407,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 271077629,
+              "process_cpu_ns": 263982407,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 277319886,
+              "process_cpu_ns": 266664065,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 286121127,
+              "process_cpu_ns": 278502606,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 257425962,
+              "process_cpu_ns": 244153108,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 262589190,
+              "process_cpu_ns": 252894884,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 248155759,
+              "process_cpu_ns": 242678864,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 287007184,
+              "process_cpu_ns": 284493902,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            },
+            {
+              "wall_ns": 262422496,
+              "process_cpu_ns": 256689403,
+              "output_sha256": "a82a21e7ac89a829ea8155c81c18b52551c895c5cc8072cc5a8a0485a0760460"
+            }
+          ]
+        }
+      }
+    },
+    "interpretation": "Expansion runs the same frozen function in both schedule labels; differences are ordering/system noise, not a code change."
+  },
+  "search_regression_control": {
+    "setup": {
+      "indexed_chunks": 814,
+      "setup_wall_ns": 2445987634,
+      "logical_content_sha256": "2282215ef9455252a19196952931df000b0d00c569eede0639ce9f35f03391df"
+    },
+    "queries": [
+      "authentication token",
+      "SQLite database query",
+      "async coroutine task",
+      "pytest assertion regression"
+    ],
+    "search": {
+      "case": "full_search:shared_814_golden_vectors",
+      "seed": 2826280,
+      "repetitions": 30,
+      "warmups": 3,
+      "warmup_order": [
+        [
+          "python_hash_cache_query",
+          "precomputed_query_control",
+          "python_original_query"
+        ],
+        [
+          "python_original_query",
+          "precomputed_query_control",
+          "python_hash_cache_query"
+        ],
+        [
+          "precomputed_query_control",
+          "python_hash_cache_query",
+          "python_original_query"
+        ]
+      ],
+      "measured_order": [
+        [
+          "precomputed_query_control",
+          "python_hash_cache_query",
+          "python_original_query"
+        ],
+        [
+          "python_original_query",
+          "python_hash_cache_query",
+          "precomputed_query_control"
+        ],
+        [
+          "python_hash_cache_query",
+          "precomputed_query_control",
+          "python_original_query"
+        ],
+        [
+          "python_original_query",
+          "precomputed_query_control",
+          "python_hash_cache_query"
+        ],
+        [
+          "precomputed_query_control",
+          "python_hash_cache_query",
+          "python_original_query"
+        ],
+        [
+          "python_hash_cache_query",
+          "precomputed_query_control",
+          "python_original_query"
+        ],
+        [
+          "precomputed_query_control",
+          "python_hash_cache_query",
+          "python_original_query"
+        ],
+        [
+          "precomputed_query_control",
+          "python_original_query",
+          "python_hash_cache_query"
+        ],
+        [
+          "python_original_query",
+          "python_hash_cache_query",
+          "precomputed_query_control"
+        ],
+        [
+          "python_original_query",
+          "python_hash_cache_query",
+          "precomputed_query_control"
+        ],
+        [
+          "python_original_query",
+          "precomputed_query_control",
+          "python_hash_cache_query"
+        ],
+        [
+          "precomputed_query_control",
+          "python_original_query",
+          "python_hash_cache_query"
+        ],
+        [
+          "python_original_query",
+          "precomputed_query_control",
+          "python_hash_cache_query"
+        ],
+        [
+          "python_original_query",
+          "python_hash_cache_query",
+          "precomputed_query_control"
+        ],
+        [
+          "python_hash_cache_query",
+          "python_original_query",
+          "precomputed_query_control"
+        ],
+        [
+          "python_original_query",
+          "precomputed_query_control",
+          "python_hash_cache_query"
+        ],
+        [
+          "precomputed_query_control",
+          "python_hash_cache_query",
+          "python_original_query"
+        ],
+        [
+          "precomputed_query_control",
+          "python_original_query",
+          "python_hash_cache_query"
+        ],
+        [
+          "python_original_query",
+          "precomputed_query_control",
+          "python_hash_cache_query"
+        ],
+        [
+          "python_original_query",
+          "python_hash_cache_query",
+          "precomputed_query_control"
+        ],
+        [
+          "precomputed_query_control",
+          "python_original_query",
+          "python_hash_cache_query"
+        ],
+        [
+          "python_original_query",
+          "precomputed_query_control",
+          "python_hash_cache_query"
+        ],
+        [
+          "python_hash_cache_query",
+          "python_original_query",
+          "precomputed_query_control"
+        ],
+        [
+          "python_hash_cache_query",
+          "python_original_query",
+          "precomputed_query_control"
+        ],
+        [
+          "python_original_query",
+          "precomputed_query_control",
+          "python_hash_cache_query"
+        ],
+        [
+          "precomputed_query_control",
+          "python_original_query",
+          "python_hash_cache_query"
+        ],
+        [
+          "python_hash_cache_query",
+          "precomputed_query_control",
+          "python_original_query"
+        ],
+        [
+          "precomputed_query_control",
+          "python_original_query",
+          "python_hash_cache_query"
+        ],
+        [
+          "python_hash_cache_query",
+          "precomputed_query_control",
+          "python_original_query"
+        ],
+        [
+          "precomputed_query_control",
+          "python_original_query",
+          "python_hash_cache_query"
+        ]
+      ],
+      "require_equal_outputs": true,
+      "expected_output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee",
+      "paired_baseline_variant": "python_original_query",
+      "paired_comparisons": {
+        "python_hash_cache_query": {
+          "interpretation": "negative candidate_minus_baseline means candidate is faster",
+          "candidate_minus_baseline_wall_ns": {
+            "n": 30,
+            "median": 6732959.5,
+            "p95": 39019553,
+            "mad": 18141403.5,
+            "q1": -25594337.5,
+            "q3": 15332145.75,
+            "iqr": 40926483.25,
+            "min": -53146837,
+            "max": 43899386
+          },
+          "candidate_minus_baseline_process_cpu_ns": {
+            "n": 30,
+            "median": 737743.0,
+            "p95": 38556388,
+            "mad": 25194235.0,
+            "q1": -26398482.0,
+            "q3": 17588151.5,
+            "iqr": 43986633.5,
+            "min": -43858788,
+            "max": 47426152
+          },
+          "baseline_over_candidate_speedup_ratio": {
+            "n": 30,
+            "median": 0.9768859083577999,
+            "p95": 1.1670173300709727,
+            "mad": 0.06655128295745683,
+            "q1": 0.9473978941546799,
+            "q3": 1.0972933449286844,
+            "iqr": 0.14989545077400446,
+            "min": 0.841717838761202,
+            "max": 1.2223048115041033
+          },
+          "candidate_was_first_blocks": 11,
+          "baseline_was_first_blocks": 19
+        },
+        "precomputed_query_control": {
+          "interpretation": "negative candidate_minus_baseline means candidate is faster",
+          "candidate_minus_baseline_wall_ns": {
+            "n": 30,
+            "median": -2511184.0,
+            "p95": 63157232,
+            "mad": 17937159.5,
+            "q1": -23941903.75,
+            "q3": 8028327.25,
+            "iqr": 31970231.0,
+            "min": -63642623,
+            "max": 70365128
+          },
+          "candidate_minus_baseline_process_cpu_ns": {
+            "n": 30,
+            "median": -4544749.5,
+            "p95": 56668519,
+            "mad": 16424660.5,
+            "q1": -22536288.25,
+            "q3": 11578635.5,
+            "iqr": 34114923.75,
+            "min": -57067629,
+            "max": 60026972
+          },
+          "baseline_over_candidate_speedup_ratio": {
+            "n": 30,
+            "median": 1.0090964870578825,
+            "p95": 1.245081285768205,
+            "mad": 0.06286778535462084,
+            "q1": 0.9678819466847259,
+            "q3": 1.0918058787499625,
+            "iqr": 0.12392393206523655,
+            "min": 0.7718180087307754,
+            "max": 1.3023669957323871
+          },
+          "candidate_was_first_blocks": 15,
+          "baseline_was_first_blocks": 15
+        }
+      },
+      "variants": {
+        "python_original_query": {
+          "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee",
+          "wall_ns": {
+            "n": 30,
+            "median": 280336780.0,
+            "p95": 311894395,
+            "mad": 7432103.5,
+            "q1": 266775893.75,
+            "q3": 287054080.0,
+            "iqr": 20278186.25,
+            "min": 233449531,
+            "max": 323322275
+          },
+          "process_cpu_ns": {
+            "n": 30,
+            "median": 267332516.5,
+            "p95": 294999029,
+            "mad": 11780573.0,
+            "q1": 257248020.0,
+            "q3": 278650729.75,
+            "iqr": 21402709.75,
+            "min": 213152146,
+            "max": 297667224
+          },
+          "raw_samples": [
+            {
+              "wall_ns": 276372253,
+              "process_cpu_ns": 260942484,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 238007709,
+              "process_cpu_ns": 229010460,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 281197793,
+              "process_cpu_ns": 269986463,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 237056968,
+              "process_cpu_ns": 213152146,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 263359030,
+              "process_cpu_ns": 254705272,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 234663154,
+              "process_cpu_ns": 228645829,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 292218752,
+              "process_cpu_ns": 266785826,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 284589678,
+              "process_cpu_ns": 274105100,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 233449531,
+              "process_cpu_ns": 224655590,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 288327885,
+              "process_cpu_ns": 279788194,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 265684049,
+              "process_cpu_ns": 256016532,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 248992383,
+              "process_cpu_ns": 226185149,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 281293233,
+              "process_cpu_ns": 275869885,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 293963292,
+              "process_cpu_ns": 284753158,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 281972177,
+              "process_cpu_ns": 264457634,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 254468339,
+              "process_cpu_ns": 234783748,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 270051428,
+              "process_cpu_ns": 261067043,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 287122595,
+              "process_cpu_ns": 279954297,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 279476591,
+              "process_cpu_ns": 264936629,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 287209882,
+              "process_cpu_ns": 284023107,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 282569655,
+              "process_cpu_ns": 262581202,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 275384269,
+              "process_cpu_ns": 267349019,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 277977198,
+              "process_cpu_ns": 268329531,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 311894395,
+              "process_cpu_ns": 297667224,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 286848535,
+              "process_cpu_ns": 280281751,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 296515522,
+              "process_cpu_ns": 279577678,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 278537991,
+              "process_cpu_ns": 273409753,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 281196969,
+              "process_cpu_ns": 274088954,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 323322275,
+              "process_cpu_ns": 294999029,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 273902053,
+              "process_cpu_ns": 267316014,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            }
+          ]
+        },
+        "python_hash_cache_query": {
+          "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee",
+          "wall_ns": {
+            "n": 30,
+            "median": 274100542.5,
+            "p95": 310270594,
+            "mad": 15110491.0,
+            "q1": 260684101.5,
+            "q3": 288994277.75,
+            "iqr": 28310176.25,
+            "min": 223986112,
+            "max": 320312786
+          },
+          "process_cpu_ns": {
+            "n": 30,
+            "median": 266625407.0,
+            "p95": 301010481,
+            "mad": 11504557.5,
+            "q1": 245826545.0,
+            "q3": 273757741.5,
+            "iqr": 27931196.5,
+            "min": 219059277,
+            "max": 302580352
+          },
+          "raw_samples": [
+            {
+              "wall_ns": 241839716,
+              "process_cpu_ns": 236405586,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 223986112,
+              "process_cpu_ns": 219059277,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 310270594,
+              "process_cpu_ns": 301010481,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 254470232,
+              "process_cpu_ns": 243912969,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 274108220,
+              "process_cpu_ns": 266652239,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 254214771,
+              "process_cpu_ns": 244098807,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 239071915,
+              "process_cpu_ns": 233146375,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 256556574,
+              "process_cpu_ns": 242229462,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 277348917,
+              "process_cpu_ns": 272081742,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 252539085,
+              "process_cpu_ns": 235929406,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 279125339,
+              "process_cpu_ns": 274316408,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 272310110,
+              "process_cpu_ns": 264741537,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 320312786,
+              "process_cpu_ns": 302580352,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 269808386,
+              "process_cpu_ns": 257734148,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 291502996,
+              "process_cpu_ns": 266598575,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 277126666,
+              "process_cpu_ns": 267708364,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 283626206,
+              "process_cpu_ns": 271892390,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 261048447,
+              "process_cpu_ns": 251009759,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 271521563,
+              "process_cpu_ns": 264505545,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 260562653,
+              "process_cpu_ns": 255217771,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 294153491,
+              "process_cpu_ns": 288432774,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 291010514,
+              "process_cpu_ns": 276374739,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 265012118,
+              "process_cpu_ns": 240764730,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 268369623,
+              "process_cpu_ns": 263491834,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 290783635,
+              "process_cpu_ns": 281612419,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 282633428,
+              "process_cpu_ns": 278226886,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 292987839,
+              "process_cpu_ns": 267560787,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 293593353,
+              "process_cpu_ns": 282557802,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 277050106,
+              "process_cpu_ns": 271721087,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 274092865,
+              "process_cpu_ns": 267460832,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            }
+          ]
+        },
+        "precomputed_query_control": {
+          "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee",
+          "wall_ns": {
+            "n": 30,
+            "median": 275276726.5,
+            "p95": 296606763,
+            "mad": 14027316.0,
+            "q1": 256456793.5,
+            "q3": 284906317.5,
+            "iqr": 28449524.0,
+            "min": 207354324,
+            "max": 308372837
+          },
+          "process_cpu_ns": {
+            "n": 30,
+            "median": 265121883.0,
+            "p95": 284682562,
+            "mad": 13690155.0,
+            "q1": 246873591.0,
+            "q3": 276502926.0,
+            "iqr": 29629335.0,
+            "min": 203999414,
+            "max": 285678979
+          },
+          "raw_samples": [
+            {
+              "wall_ns": 257960923,
+              "process_cpu_ns": 249414705,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 308372837,
+              "process_cpu_ns": 285678979,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 252882060,
+              "process_cpu_ns": 246026553,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 245697111,
+              "process_cpu_ns": 224988374,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 269551910,
+              "process_cpu_ns": 260561814,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 262819169,
+              "process_cpu_ns": 253576016,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 245523449,
+              "process_cpu_ns": 232350001,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 285123323,
+              "process_cpu_ns": 266925703,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 296606763,
+              "process_cpu_ns": 284682562,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 242508954,
+              "process_cpu_ns": 229811647,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 283030826,
+              "process_cpu_ns": 267940126,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 282380472,
+              "process_cpu_ns": 279296835,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 282751354,
+              "process_cpu_ns": 276882182,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 249423530,
+              "process_cpu_ns": 235297868,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 272290139,
+              "process_cpu_ns": 259581184,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 276257560,
+              "process_cpu_ns": 259258061,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 207354324,
+              "process_cpu_ns": 203999414,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 286519454,
+              "process_cpu_ns": 275365158,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 273592186,
+              "process_cpu_ns": 265852803,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 278538316,
+              "process_cpu_ns": 274293636,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 284255301,
+              "process_cpu_ns": 278200323,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 291215629,
+              "process_cpu_ns": 270528913,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 282878015,
+              "process_cpu_ns": 279135389,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 291851436,
+              "process_cpu_ns": 279401801,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 286068265,
+              "process_cpu_ns": 279668782,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 291073845,
+              "process_cpu_ns": 275077318,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 274295893,
+              "process_cpu_ns": 264390963,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 255955417,
+              "process_cpu_ns": 242392058,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 259679652,
+              "process_cpu_ns": 251755079,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            },
+            {
+              "wall_ns": 245957347,
+              "process_cpu_ns": 238324558,
+              "output_sha256": "8f479611729847839366bf9718ec6b9d8111c3418ae5a3cb6b5226b1a6a2ceee"
+            }
+          ]
+        }
+      }
+    },
+    "database_logical_sha256_before": "2282215ef9455252a19196952931df000b0d00c569eede0639ce9f35f03391df",
+    "database_logical_sha256_after": "2282215ef9455252a19196952931df000b0d00c569eede0639ce9f35f03391df",
+    "database_unchanged": true,
+    "database_shared_by_all_variants": true,
+    "golden_vectors_seeded_by": "Phase 1B frozen Python reference"
+  },
+  "historical_artifacts": {
+    "sha256_before": {
+      "artifacts/performance/phase1b/results.json": "412043205a5f2a241ca38b35cb4ad586f1bac78790b1b407e2d6c1a56c7d5a23",
+      "artifacts/performance/phase1b/report.md": "28e7ee8cb13b0714fc53fb089ccfcba095ffeae9a76c45cbabf17fe381ccc482"
+    },
+    "sha256_after": {
+      "artifacts/performance/phase1b/results.json": "412043205a5f2a241ca38b35cb4ad586f1bac78790b1b407e2d6c1a56c7d5a23",
+      "artifacts/performance/phase1b/report.md": "28e7ee8cb13b0714fc53fb089ccfcba095ffeae9a76c45cbabf17fe381ccc482"
+    },
+    "unchanged": true
+  },
+  "limitations": [
+    "Thermal/frequency/load sensors are sampled only around the batch and may be unavailable or coarse.",
+    "The event loop is single-threaded; process CPU time includes only this process and does not identify Python versus native time.",
+    "Database setup is timed separately and excluded from full-search samples; all search variants share the same seeded database.",
+    "The precomputed query provider removes embedding computation but still pays Python async dispatch and the complete SQLite/JSON/vector/ranking path."
+  ]
+}
