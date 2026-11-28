@@ -80,7 +80,7 @@ Checks: cargo test; cargo fmt --check; cargo clippy; release build; Maturin buil
 
 - T1 — Isolated NixOS toolchain and paired Python/hash_cache methodology; S1-S2; inline; complete; commit: 0abe03ce7dd9.
 - T2 — Rust core with CPython-compatible numerical behavior and golden tests; S3,S5; inline; complete; commit: 1615ebc6e2b8.
-- T3 — PyO3 single/batch APIs and isolated build/import; S4; inline; pending; commit: none.
+- T3 — PyO3 single/batch APIs and isolated build/import; S4; inline; complete; commit: 9609a5ab074a.
 - T4 — Differential, JSON, search, performance, memory, and event-loop experiments; S2,S5-S6; inline; pending; commit: none.
 - T5 — Final validation and report/results/learning artifacts; S7; inline; pending; commit: none.
 
@@ -241,3 +241,7 @@ T1 implementation and methodology results are committed as 0abe03ce7dd9 (feat(ex
 ### L7 — Seeded parity fixture correction
 
 2026-11-28: After the user authorized a test-only correction, updated the seeded differential test to instantiate the frozen Python reference with the same randomly selected dimensions as the Rust API. No Rust implementation changed. The full extension parity gate then passed (7 tests): all 10 golden vectors bitwise and serialized exactly, single/batch equality, 128 seeded differential strings across dimensions 1/32/64/128, and all four invalid-dimension fixtures.
+
+### L8 — T3 work-unit commit
+
+T3 PyO3 bindings, isolated Maturin configuration, and exact-parity tests are committed as 9609a5ab074a (feat(experiments): add PyO3 embedding APIs). Maturin release build/import, workspace cargo test, formatting, and Clippy all passed.
