@@ -1,0 +1,14 @@
+[build-system]
+requires = ["maturin>=1.15,<2"]
+build-backend = "maturin"
+
+[project]
+name = "phase2c-native"
+version = "0.1.0"
+requires-python = ">=3.12"
+description = "Isolated PyO3 extension for the Phase 2C full-text embedding experiment"
+
+[tool.maturin]
+manifest-path = "../crates/python-bindings-b/Cargo.toml"
+bindings = "pyo3"
+module-name = "phase2c_native"

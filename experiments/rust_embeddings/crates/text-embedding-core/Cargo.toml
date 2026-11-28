@@ -1,0 +1,13 @@
+[package]
+name = "text-embedding-core"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+embedding-core = { path = "../embedding-core" }
+
+[dev-dependencies]
+cpu-time = "=1.0.0"
+md-5 = "=0.11.0"

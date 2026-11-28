@@ -33,16 +33,22 @@ La regla `Final_Sigma` depende de propiedades Unicode, no solo del mapping de `�
 
 Ambos casos se observaron con el intérprete Python del proyecto y la semántica se corroboró contra los datos Unicode versionados. No se declarará equivalencia hasta que las pruebas stage-by-stage fijen estos ejemplos y la ruta completa.
 
+## Implementación experimental y datos fijados
+
+- El core usa las conversiones escalares de Rust 1.99.1, tras una comparación exhaustiva de los valores `U+0000..U+10FFFF`, y conserva sin cambio los 55 valores que CPython 3.12/UCD15 deja sin asignar. Los overrides se representan en nueve intervalos en `crates/text-embedding-core/src/unicode_compat.rs`.
+- Final_Sigma consulta las tablas versionadas en `crates/text-embedding-core/src/unicode_tables.rs`: 157 intervalos Cased y 437 Case_Ignorable. `tools/generate_unicode_tables.py` las genera con los predicados internos de CPython 3.12.15 y rechaza cualquier versión distinta de CPython/UCD. SHA-256 del artefacto generado: `0488c3426fb828ea820dac40f69ddcde8c169c6b1b2723ddab49ef8034a158e0`.
+- El fast path normal toma prestado `&str`. Si PyO3 no puede exponer UTF-8 válido por un surrogate aislado, el binding codifica temporalmente `utf-32-le` con `surrogatepass`; el core procesa `u32` y preserva los surrogates como delimitadores. No se usa `unsafe` propio.
+- El split camel precede a lowercase. Las pruebas comparan el texto transformado como code points, además de tokens, expansión ponderada, eventos MD5, vector sin normalizar, norma y bits del embedding.
+- No se agregó crate regex o de tablas Unicode: el extractor usa rangos ASCII explícitos. El único crate dev añadido al core B es `cpu-time = 1.0.0`, para medir CPU del ejecutable nativo; `md-5` y PyO3 ya existían en el workspace y siguen fijados en `Cargo.lock`.
+
+La prueba Rust `ucd15_scalar_lowercase_mapping_fingerprint_matches_cpython312` contrasta el mapping de todos los code points (incluidos surrogates como identidad) contra un fingerprint calculado bajo CPython 3.12.15. Las pruebas de contexto fijan sigma final y los casos U+0897/U+1C89. Las pruebas diferenciales Python/Rust incluyen además caracteres combinados, letras no latinas, camel/snake case y entradas con surrogates.
+
 ## Decisión previa a la implementación
 
-- No agregar un crate regex o Unicode en esta primera implementación. El token grammar real es pequeño y ASCII explícito; un scanner manual evita heredar accidentalmente clases Unicode diferentes.
-- Implementar el mapping Unicode 15.0 de CPython en el core experimental: mappings escalares de Rust solo donde coinciden con CPython, passthrough explícito para los 55 caracteres que CPython 3.12 deja sin asignar, y Final_Sigma evaluado contra tablas congeladas UCD 15.0 (`Cased`/`Case_Ignorable`).
-- Generar las tablas compactas desde las propiedades de CPython 3.12.15/UCD 15.0 y guardarlas como datos versionados del crate, sin llamadas Python en el core durante el embedding. El generador debe rechazar otra versión de CPython/UCD.
-- Mantener el fast path normal como `&str`; el fallback de isolated-surrogate solo se usa cuando PyO3 no puede exponer UTF-8 válido. Ese fallback conserva code points como `u32`, incluidos surrogates, y no usa `unsafe`.
-- Hacer split camel antes de lowercase. Una prueba registra el texto transformado como code points para poder comparar también la salida con surrogates, que no puede representarse como Rust `String`.
+La decisión original se mantuvo: no se agregó regex ni crate Unicode; se fijaron datos contextuales UCD15, se usó un fast path `&str` y un fallback `u32` sin `unsafe`.
 
 La decisión mantiene el contrato fijado de CPython 3.12.15, no la semántica móvil del Rust toolchain. Si se cambia el baseline de Python, se debe regenerar/revisar la tabla y repetir el diferencial completo; hasta entonces, la afirmación de compatibilidad queda limitada a CPython 3.12.15/UCD 15.0.
 
 ## No afirmado todavía
 
-Esta decisión es un diseño medible, no una prueba de corrección. Los mappings, tabla contextual, split de identificadores, expansión, pesos, orden, MD5, acumulación y resultado final siguen sujetos a fixtures dorados y diferenciales reproducibles antes de cualquier benchmark. Una discrepancia pendiente cancela la afirmación de equivalencia y la recomendación de rendimiento.
+Los fixtures Phase 1B, las pruebas diferenciales seeded, la comparación bit a bit y el fixture de SQLite/búsqueda pasan en la implementación experimental actual. El estado de equivalencia y cualquier límite residual de entradas no estándar también se documentan en `artifacts/performance/phase2c/report.md`; esto no implica compatibilidad con futuras versiones de CPython/Rust sin regenerar y revalidar las tablas.
