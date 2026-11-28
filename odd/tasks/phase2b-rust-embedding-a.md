@@ -229,3 +229,7 @@ Presenta los resultados, limitaciones, problemas encontrados y recomendaciones. 
 ### L4 — T1 work-unit commit
 
 T1 implementation and methodology results are committed as 0abe03ce7dd9 (feat(experiments): add Phase 2B benchmark methodology). This commit contains only the isolated Nix environment, methodology harness/test, its Phase 2B evidence JSON, and this feature task document.
+
+### L5 — Cargo registry authorization
+
+2026-11-28: The user explicitly authorized Cargo to access crates.io and download the public dependencies selected for this isolated prototype into a local Cargo cache, without credentials or publishing. The cache is isolated at /tmp/cli-agent-phase2b-cargo-home.
