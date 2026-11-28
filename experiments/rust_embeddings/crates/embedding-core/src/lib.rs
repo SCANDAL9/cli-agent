@@ -25,6 +25,87 @@ impl fmt::Display for EmbeddingError {
 
 impl std::error::Error for EmbeddingError {}
 
+/// Details about one token's hash-bucket contribution.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EmbeddingEvent {
+    pub digest: [u8; 16],
+    pub bucket: usize,
+    pub positive: bool,
+    pub weight: f64,
+    pub contribution: f64,
+}
+
+/// Ordered vector accumulator shared by expanded-token and full-text prototypes.
+///
+/// It allocates the result vector before token processing, matching the Python
+/// provider's allocation order, and accepts borrowed token bytes so callers do
+/// not need to materialize token strings.
+pub struct EmbeddingAccumulator {
+    dimensions: isize,
+    vector: Vec<f64>,
+}
+
+impl EmbeddingAccumulator {
+    pub fn new(dimensions: isize) -> Result<Self, EmbeddingError> {
+        let mut vector = Vec::new();
+        if dimensions > 0 {
+            let dimensions = dimensions as usize;
+            vector
+                .try_reserve_exact(dimensions)
+                .map_err(|_| EmbeddingError::AllocationFailed)?;
+            vector.resize(dimensions, 0.0);
+        }
+        Ok(Self { dimensions, vector })
+    }
+
+    pub fn push(&mut self, token: &[u8], weight: f64) -> Result<EmbeddingEvent, EmbeddingError> {
+        if self.dimensions < 0 {
+            return Err(EmbeddingError::NegativeDimensionsWithTokens);
+        }
+        if self.dimensions == 0 {
+            return Err(EmbeddingError::ZeroDimensionsWithTokens);
+        }
+
+        let digest = hash_bytes(token);
+        let hash = u128::from_be_bytes(digest);
+        let dimensions = self.dimensions as usize;
+        let bucket = (hash % dimensions as u128) as usize;
+        let positive = ((hash >> 8) & 1) == 0;
+        let contribution = if positive { weight } else { weight * 0.85 };
+        self.vector[bucket] += contribution;
+
+        Ok(EmbeddingEvent {
+            digest,
+            bucket,
+            positive,
+            weight,
+            contribution,
+        })
+    }
+
+    pub fn into_unnormalized(self) -> Vec<f64> {
+        self.vector
+    }
+
+    pub fn finish(self) -> Vec<f64> {
+        let mut vector = self.vector;
+        normalize_vector(&mut vector);
+        vector
+    }
+}
+
+/// Normalize in-place with CPython 3.12's compensated `sum()` behavior.
+/// Returns the norm used to scale the vector.
+pub fn normalize_vector(vector: &mut [f64]) -> f64 {
+    let norm = cpython312_sum(vector.iter().map(|value| value * value)).sqrt();
+    if norm > 0.0 {
+        for value in vector {
+            *value /= norm;
+        }
+    }
+    norm
+}
+
 /// Calculate one embedding from tokens already expanded in Python.
 ///
 /// `dimensions` is signed so the experimental Python binding can preserve the
@@ -42,16 +123,14 @@ pub fn embed_expanded(
     }
 
     let dimensions = dimensions as usize;
-    let mut vector = accumulate(tokens, dimensions)?;
-    let norm = cpython312_sum(vector.iter().map(|value| value * value)).sqrt();
-    if norm > 0.0 {
-        for value in &mut vector {
-            *value /= norm;
-        }
+    let mut accumulator = EmbeddingAccumulator::new(dimensions as isize)?;
+    for (token, weight) in tokens {
+        accumulator.push(token.as_bytes(), *weight)?;
     }
-    Ok(vector)
+    Ok(accumulator.finish())
 }
 
+#[cfg(test)]
 fn accumulate(tokens: &[(String, f64)], dimensions: usize) -> Result<Vec<f64>, EmbeddingError> {
     let mut vector = Vec::new();
     vector
@@ -74,12 +153,16 @@ fn accumulate(tokens: &[(String, f64)], dimensions: usize) -> Result<Vec<f64>, E
     Ok(vector)
 }
 
+#[cfg(test)]
 fn hash_token(token: &str) -> u128 {
-    let digest = Md5::digest(token.as_bytes());
-    let digest_bytes: [u8; 16] = digest.into();
-    u128::from_be_bytes(digest_bytes)
+    u128::from_be_bytes(hash_bytes(token.as_bytes()))
 }
 
+fn hash_bytes(token: &[u8]) -> [u8; 16] {
+    Md5::digest(token).into()
+}
+
+#[cfg(test)]
 fn bucket_and_sign(token: &str, dimensions: usize) -> (usize, bool) {
     let hash = hash_token(token);
     let bucket = (hash % dimensions as u128) as usize;
