@@ -81,8 +81,8 @@ Checks: cargo test; cargo fmt --check; cargo clippy; release build; Maturin buil
 - T1 — Isolated NixOS toolchain and paired Python/hash_cache methodology; S1-S2; inline; complete; commit: 0abe03ce7dd9.
 - T2 — Rust core with CPython-compatible numerical behavior and golden tests; S3,S5; inline; complete; commit: 1615ebc6e2b8.
 - T3 — PyO3 single/batch APIs and isolated build/import; S4; inline; complete; commit: 9609a5ab074a.
-- T4 — Differential, JSON, search, performance, memory, and event-loop experiments; S2,S5-S6; inline; pending; commit: none.
-- T5 — Final validation and report/results/learning artifacts; S7; inline; pending; commit: none.
+- T4 — Differential, JSON, search, performance, memory, and event-loop experiments; S2,S5-S6; inline; complete; commit: 4809c8a.
+- T5 — Final validation and report/results/learning artifacts; S7; inline; complete; commit: b04a6f4.
 
 ## Log
 
@@ -245,3 +245,11 @@ T1 implementation and methodology results are committed as 0abe03ce7dd9 (feat(ex
 ### L8 — T3 work-unit commit
 
 T3 PyO3 bindings, isolated Maturin configuration, and exact-parity tests are committed as 9609a5ab074a (feat(experiments): add PyO3 embedding APIs). Maturin release build/import, workspace cargo test, formatting, and Clippy all passed.
+
+### L9 — T4 exact parity and performance results
+
+2026-11-28: Added a release-mode comparison harness, native preloaded-token benchmark example, and full persisted-vector/search parity test. The mandatory pre-performance gate passed 8 extension tests, and the combined focused suite later passed 19 tests. On the hash-verified Phase 0 corpus (44 files/814 chunks; SHA-256 f67585e0f39ac34fcd7d7e991360b497bdc3f2f1769a18e23b5998c69954f1cc), 30 paired timing repetitions measured median complete embedding at 564.8 ms Python original, 358.9 ms hash_cache, 260.3 ms PyO3 individual, and 271.2 ms PyO3 batch. Full fresh SQLite indexing medians were 2.188 s Python and 1.881 s PyO3 individual; full search on a shared golden-vector DB was 194.5 ms Python, 230.8 ms PyO3 individual, and 196.4 ms with precomputed query embeddings, so no search speedup was demonstrated. PyO3 batch showed 24.7 MB Python-traced peak versus 2.1 MB for individual and was slower in these real-corpus pipeline/index medians. All persisted provider rows and search results matched exactly; Phase 0, Phase 1B, and methodology artifact hashes remained unchanged. CPU numbers are process-wide, no cProfile attribution was run, and PyO3 conversion/core/result costs are not separately instrumented. A standalone isolated pytest invocation without --no-cov exited nonzero because the repository-wide 85% coverage threshold applies; the requested focused tests pass with --no-cov. Work-unit commit: 4809c8a (feat(experiments): benchmark Rust embedding performance).
+
+### L10 — T5 final validation and learning guide
+
+2026-11-28: Completed `artifacts/performance/phase2b/learning.md` with file/function maps, Rust types and ownership, conversions and allocations, error mapping, Cargo/PyO3/Maturin, compatibility constraints, measurement interpretation, and reproducible examples. The example ran successfully. Final focused Python/search suite passed (`19 passed in 2.00s`), `results.json` parsed successfully, and the learning guide passed `git diff --check`; the Rust workspace format, tests, Clippy, release build, Maturin import, Ruff, and extension parity validations had already passed. Learning guide work-unit commit: b04a6f4 (docs(experiments): add Rust embeddings learning guide). All Phase 2B deliverables are complete; production source, root packaging, dependencies, storage, and architecture were not changed. Risk: none; this closure only records the already authorized isolated experiment and its documentation.
