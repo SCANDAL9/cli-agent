@@ -88,7 +88,7 @@ Checks: Audit commit paths and final status against the initial dirty-worktree i
 
 ## Tasks
 
-- T1 — Freeze Unicode/text-stage contract and document Python/Rust behavior before tokenizer code; S1,S3-S4; inline; pending; commit: none.
+- T1 — Freeze Unicode/text-stage contract and document Python/Rust behavior before tokenizer code; S1,S3-S4; inline; complete; commit: b29aa12.
 - T2 — Implement B core tokenizer/streaming expansion and keep A stable; S2-S3; inline; pending; commit: none.
 - T3 — Add PyO3 text APIs and stage/persistence/search differential tests; S2,S4; inline; pending; commit: none.
 - T4 — Build interleaved A/B benchmark matrix, microbatch, and memory measurements; S5-S6; inline; pending; commit: none.
@@ -250,3 +250,7 @@ Presenta los resultados y espera mi aprobación antes de iniciar experimentos de
 ### L2 — Unicode compatibility investigation before tokenizer implementation
 
 2026-11-28: Read-only mapping confirmed Python expansion order in `scripts/performance/phase1b_hash_embed.py:53-76`: ASCII camel boundary insertion, whole-string Unicode lower, ASCII-only alphanumeric extraction, raw token then adjacent stem, anchors last in cluster order. The venv reports CPython 3.12.15/UCD 15.0.0. An exhaustive scalar comparison against Rust 1.99.1 found 55 `char::to_lowercase()` mappings for characters unassigned in UCD15; those scalar mismatches alone did not change ASCII tokens. An independent source challenge disproved the premise that `str::to_lowercase()` plus 55 scalar overrides is enough: its Final_Sigma context uses Unicode 17 `Cased`/`Case_Ignorable` tables. `AΣ<U+0897>A` yields `aς<U+0897>a` in Python 3.12.15 but `aσ<U+0897>a` in Rust 1.99.1; U+0897 is newly Case_Ignorable in Unicode 17. U+1C89 similarly demonstrates newly Cased behavior. The current design records a no-dependency compatibility layer with frozen UCD15 contextual property data, scalar passthrough exceptions, ASCII scanning, and a separate surrogate-safe fallback; it is documented before tokenizer code in `experiments/rust_embeddings/UNICODE_COMPATIBILITY.md`. Sources: Python re/lower docs; Rust char/str lowercase docs; CPython v3.12.15 `unicodeobject.c`; official Unicode15/17 `DerivedCoreProperties.txt`; Rust 1.99.1 generated Unicode tables. No tokenizer/core code has been implemented yet.
+
+### L3 — T1 Unicode specification work-unit commit
+
+2026-11-28: Added `experiments/rust_embeddings/UNICODE_COMPATIBILITY.md` and froze the discovered Python 3.12.15/UCD15 versus Rust 1.99.1/UCD17 differences before tokenizer implementation. The note documents ASCII regex semantics, the 55 scalar mapping differences, the Final_Sigma property-version counterexample, isolated surrogates, and the proposed no-new-crate compatibility boundary. `git diff --cached --check` passed. Work-unit commit: b29aa12 (`docs(experiments): specify Unicode compatibility for embeddings`). Risk: none; docs/plan only.
