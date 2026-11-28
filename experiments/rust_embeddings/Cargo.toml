@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/embedding-core"]
+members = ["crates/embedding-core", "crates/python-bindings"]
 resolver = "3"
 
 [workspace.package]

@@ -237,3 +237,7 @@ T1 implementation and methodology results are committed as 0abe03ce7dd9 (feat(ex
 ### L6 — T2 Rust core implementation and verification
 
 2026-11-28: Implemented the standalone embedding-core crate, exact MD5 big-endian u128 hashing, ordered f64 bucket accumulation, attenuation, signed dimension edge cases, fallible vector reservation, and CPython 3.12-compatible Neumaier compensation for normalization. The version-pinned dependency is md-5 0.11.0 with Cargo.lock tracking its digest support crates. The algorithm was checked against CPython 3.12.15's own builtin_sum source (v3.12.15/Python/bltinmodule.c, float loop and final compensation) and the runtime result sum([1e16, 1.0, -1e16]) == 1.0. RED was the expected unresolved-core API failure; GREEN: 5 core tests passed in debug and release; cargo fmt --check and clippy -D warnings passed. No project-owned unsafe code or production edits.
+
+### L7 — Seeded parity fixture correction
+
+2026-11-28: After the user authorized a test-only correction, updated the seeded differential test to instantiate the frozen Python reference with the same randomly selected dimensions as the Rust API. No Rust implementation changed. The full extension parity gate then passed (7 tests): all 10 golden vectors bitwise and serialized exactly, single/batch equality, 128 seeded differential strings across dimensions 1/32/64/128, and all four invalid-dimension fixtures.
