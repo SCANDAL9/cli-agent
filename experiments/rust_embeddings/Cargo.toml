@@ -3,6 +3,7 @@ members = [
     "crates/embedding-core",
     "crates/python-bindings",
     "crates/python-bindings-b",
+    "crates/python-bindings-concurrency",
     "crates/text-embedding-core",
 ]
 resolver = "3"
