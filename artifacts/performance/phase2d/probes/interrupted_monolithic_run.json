@@ -1,0 +1,10 @@
+{
+  "cause": "unknown; no cause inferred",
+  "follow_up": "The harness gained atomic per-scenario checkpoints and segmented resume; later segmented measurements are in ../results.json.",
+  "kind": "monolithic_scale_run",
+  "observed_duration_seconds_approximate": 240,
+  "observed_exit_code": 143,
+  "observed_outcome": "terminated before a final result checkpoint was available",
+  "result_data_recovered": false,
+  "schema": "cli-agent-phase2d-run-event/v1"
+}
