@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -16,6 +17,7 @@ from phase2d_scalability import (  # noqa: E402
     make_replicated_real_texts,
     make_synthetic_texts,
     resource_preflight,
+    run_optional_command,
     write_synthetic_index_files,
 )
 
@@ -87,3 +89,11 @@ def test_resource_preflight_fails_closed_below_memory_or_disk_reserve() -> None:
         free_disk=1024 * 1024 * 1024,
     )
     assert allowed, reason
+
+
+def test_optional_tool_version_probe_handles_missing_tools(monkeypatch: pytest.MonkeyPatch) -> None:
+    def missing_tool(*args: object, **kwargs: object) -> Any:
+        raise FileNotFoundError("tool is not available in this shell")
+
+    monkeypatch.setattr("phase2d_scalability.subprocess.run", missing_tool)
+    assert run_optional_command("rustc", "--version") is None
