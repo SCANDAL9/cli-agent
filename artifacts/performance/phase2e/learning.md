@@ -18,6 +18,8 @@ PyO3 0.30.1 exposes `Python::detach` for a native region that no longer accesses
 
 An asyncio event loop runs coroutine steps cooperatively on its thread. A coroutine yields at `await`; the loop then schedules other ready work. Calling CPU-heavy synchronous code directly from that thread prevents it from reaching the next `await`. The production search/embedding path is synchronous at the embedding call boundary; the harness models this explicitly as E0/E2/E3. The event-loop heartbeat shows that E3's GIL release does not help the loop when the loop thread itself is inside the synchronous call.
 
+In production, `src/cli_agent/search.py:147–170` implements `_hash_embed` and the local provider's `async embed_query`/`embed_texts` wrappers; those wrappers call Python CPU work without an internal yielding `await`. `HybridSearchEngine.index_file` awaits `embed_texts` at `search.py:407–416`, and `HybridSearchEngine.search` awaits `embed_query` at `search.py:473–505`, but awaiting an async function does not guarantee it yields. SQLite calls also execute synchronously in those paths. The command invokes search at `src/cli_agent/main.py:2026–2028`. The experimental E0/E2/E3 paths make the call-thread distinction visible without changing those production modules.
+
 **Asynchrony**, **concurrency**, and **parallelism** are different:
 
 - Asynchrony is non-blocking control flow: a coroutine yields while waiting.
