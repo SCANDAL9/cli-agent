@@ -6,9 +6,9 @@
 
 - Releasing the GIL does **not** make a synchronous call asynchronous. E3 still blocks the event-loop thread; E5 moved the call to a worker and was substantially more responsive.
 - Rust reduced embedding time, but worker dispatch added overhead on the 814-chunk input. A worker is justified by responsiveness, not automatically by throughput.
-- A 256-item E5 microlot was the best measured balance in the 5k replicated-real workload: about 7.5% slower than one full batch, with about 32.5% lower worker RSS. This is exploratory evidence (two timed repetitions), not a universal optimum.
+- A 256-item E5 microlot was the best **pre-correction** balance in the 5k replicated-real workload: about 7.5% slower than one full batch, with about 32.5% lower worker RSS. This is exploratory evidence (two timed repetitions), not a universal optimum; the semaphore overhead was not remeasured in the microlot matrix.
 - Cancellation of a coroutine did not terminate work already executing in a worker. The worker stopped cooperatively at a batch boundary, after completing residual work.
-- The harness bounded queued work and output retention, but still loaded and retained the entire input text list. It therefore does not prove fully streaming source ingestion or a 50k bounded-memory result.
+- The corrected harness bounds queued, running, and out-of-order completed batches with a sliding window of `queue capacity + worker count`; it still loads and retains the entire input text list, so it does not prove fully streaming source ingestion or a 50k bounded-memory result.
 - SQLite/FTS5 persistence in the disposable index simulation remained synchronous on the event-loop thread. It is a separate responsiveness bottleneck and was not changed.
 
 ## Scope and reproducibility
@@ -21,7 +21,7 @@ The ordinary shell lacks `rustc` because this repository's reproducible Rust too
 nix develop ./experiments/rust_embeddings
 ```
 
-The fresh release extensions were built with the project CPython 3.12.15 and imported from `.venv`, using an external temporary Cargo target directory. Exact versions, command records, hashes, and paths are in `results.json` under `metadata`. The corpus contains 814 chunks from 44 files and has SHA-256 `f67585e0f39ac34fcd7d7e991360b497bdc3f2f1769a18e23b5998c69954f1cc`.
+The fresh release extensions were built with the project CPython 3.12.15 and imported from `.venv`, using an external temporary Cargo target directory. Exact versions, command records, hashes, and paths are in `results.json` under `metadata`. The corpus contains 814 chunks from 44 files and has SHA-256 `f67585e0f39ac34fcd7d7e991360b497bdc3f2f1769a18e23b5998c69954f1cc`; the longest real chunk contained 56,357 characters.
 
 Environment: NixOS 26.11; x86_64 Linux 6.18.57/glibc 2.44; six logical CPUs (13th Gen Intel Core i3-1305U); 7.5 GiB RAM; CPython 3.12.15 / Unicode 15.0.0; PyO3 0.30.1. The host load averages were 6.13, 7.89, and 8.07 during the recorded run, so CPU contention and run-to-run drift are material caveats.
 
@@ -93,25 +93,44 @@ A separate compute-only busy-Python-thread probe (three repetitions) showed more
 
 ### Bounded work and microlots
 
-On the 5k replicated-real workload, E5 timed results (two repetitions) illustrate the tradeoff:
+On the 5k replicated-real workload, these are the **pre-correction** E5 timed results (two repetitions per cell); the microlot series was not rerun after adding the semaphore, so use it as historical evidence rather than a final throughput guarantee:
 
 | E5 batch | Median wall | Worker RSS peak | Throughput |
 |---:|---:|---:|---:|
-| Whole batch | 1.912 s | 59.87 MiB | 2,621 chunks/s |
-| 32 | 2.213 s | 38.41 MiB | 2,262 chunks/s |
-| 128 | 2.170 s | 40.55 MiB | 2,304 chunks/s |
-| 256 | 2.055 s | 40.39 MiB | 2,439 chunks/s |
-| 512 | 2.209 s | 41.52 MiB | 2,287 chunks/s |
+| Whole batch | 1.912 s | 59.9 MiB | 2,621 chunks/s |
+| 8 | 2.475 s | 39.3 MiB | 2,021 chunks/s |
+| 16 | 2.311 s | 38.1 MiB | 2,164 chunks/s |
+| 32 | 2.213 s | 38.4 MiB | 2,262 chunks/s |
+| 64 | 2.170 s | 39.0 MiB | 2,306 chunks/s |
+| 128 | 2.170 s | 40.5 MiB | 2,304 chunks/s |
+| 256 | 2.055 s | 40.4 MiB | 2,439 chunks/s |
+| 512 | 2.209 s | 41.5 MiB | 2,287 chunks/s |
 
-Batch 256 was about 7.5% slower than a full batch and used about 32.5% less worker RSS in this timed comparison. E2's best observed setting was batch 128 (about 1.552 s and 3,223 chunks/s versus 2.010 s full-batch), but E2 still blocks the event-loop thread. This is why throughput-only selection is insufficient.
+Batch 256 was about 7.5% slower than a full batch and used about 32.5% less worker RSS in this historical timed comparison. E2's best observed setting was batch 128 (about 1.552 s and 3,223 chunks/s versus 2.010 s full-batch), but E2 still blocks the event-loop thread. This is why throughput-only selection is insufficient. For these single-consumer cells, queue capacity 2 plus one consumer naturally permits three outstanding batches, the same size as the corrected window; semaphore overhead itself was not isolated.
 
 Separate memory-instrumented runs found lower Python allocation peaks when output was consumed per microlot. For E5/5k, `tracemalloc` peak was about 10.99 MiB for a full batch, 1.13 MiB for batch 32, 1.40 MiB for 128, and 2.95 MiB for 512. RSS includes the process, native memory, threads, and retained input strings; `tracemalloc` does not measure native allocations. Memory-mode wall times are not comparable to timed runs.
 
-The source text list is still fully materialized and retained by the harness and parent. The bounded pipeline limits queued jobs and retains at most one result batch while checksumming/consuming, but this is **bounded output/queue memory**, not end-to-end streaming from source. A follow-up must stream source ingestion before claiming fully bounded memory.
+The source text list is still fully materialized and retained by the harness and parent. Independent verification found an important distinction: a bounded input queue alone did not bound the out-of-order `pending` result map when multiple workers ran. The corrected pipeline now uses a sliding in-flight window sized to `queue capacity + consumer count`, and releases a slot only after the batch has been consumed in input order and any optional isolated persistence completes. Thus queued, running, and reordered result batches have an explicit bound. A deliberate slow-first-batch test reproduced 32 pending results before the fix; after it, 32 one-item inputs with two workers and queue capacity two were capped at four unconsumed/pending batches, with an exact final checksum. It remains **bounded pipeline memory**, not end-to-end streaming from source.
+
+The full initial matrix is preserved as the pre-correction measurement set. It is copied unchanged to [`results.pre-reorder-window-fix.json`](results.pre-reorder-window-fix.json); the corrected implementation's focused multi-worker saturation rerun is recorded separately in [`saturation.postfix.results.json`](saturation.postfix.results.json) and summarized in `results.json` under `post_fix_validation`. Do not attribute the initial multi-worker saturation measurements to the corrected reorder window. The 814-chunk and 5k embedding/microlot cells used a single consumer, whose natural queue-plus-consumer bound equals the new window, but the semaphore implementation itself was not remeasured in those cells.
 
 ### Saturation and cancellation
 
-Saturation probes used one worker first, then two and four, with queue capacities 2/4/8 and a 1k replicated workload. Two repetitions are too few for a robust p95. More workers did not consistently help query latency or throughput: for example, E5 query median latency was 13.95 ms at one worker, 19.22 ms at two, and 28.06 ms at four; bulk throughput peaked at two workers, then fell at four. E1/E4 also showed contention and variable latency. Queue depth stayed within its configured bound. More workers increase scheduling, GIL contention, memory, and CPU contention; they are not a generic default.
+After the reorder-window correction, saturation was rerun on a 1k replicated-real workload with two repetitions per variant/worker count. Queue capacities were 2, 4, and 8 for one, two, and four workers respectively; the corrected in-flight windows were therefore 3, 6, and 12 batches. All 18 cases completed, bulk and query checksums were exact, and the largest observed pending-result map was 8 batches within the 12-batch window. The 95th percentile below is nearest-rank over two observations, so it equals the larger of the two and is descriptive only.
+
+| Variant | Workers | Query median / p95 max | Bulk throughput median | Aggregate RSS median | Max pending / window |
+|---|---:|---:|---:|---:|---:|
+| E1 | 1 | 13.31 / 16.29 ms | 997 chunks/s | 99.9 MiB | 1 / 3 |
+| E1 | 2 | 28.27 / 28.95 ms | 919 chunks/s | 100.7 MiB | 3 / 6 |
+| E1 | 4 | 49.44 / 56.00 ms | 783 chunks/s | 101.6 MiB | 5 / 12 |
+| E4 | 1 | 11.31 / 22.44 ms | 2,083 chunks/s | 98.3 MiB | 1 / 3 |
+| E4 | 2 | 15.11 / 23.75 ms | 2,430 chunks/s | 98.7 MiB | 2 / 6 |
+| E4 | 4 | 1.74 / 3.24 ms | 2,280 chunks/s | 99.7 MiB | 8 / 12 |
+| E5 | 1 | 3.62 / 4.41 ms | 2,027 chunks/s | 98.4 MiB | 1 / 3 |
+| E5 | 2 | 4.31 / 8.14 ms | 2,832 chunks/s | 98.9 MiB | 3 / 6 |
+| E5 | 4 | 8.26 / 9.29 ms | 2,729 chunks/s | 99.9 MiB | 7 / 12 |
+
+This host had load averages around 7.89/8.01/8.26 during the rerun. The measurements do not establish a stable worker-count optimum: E1 throughput fell as workers increased, while E4/E5 were noisy and their query latencies varied. The finite rerun proves the new window bound for these cases, not universal race freedom or capacity under arbitrary arrivals. More workers increase the allowed in-flight memory window as well as scheduling, GIL, and CPU contention; they are not a generic default.
 
 Cancellation outcomes separate coroutine cancellation from actual worker completion:
 
@@ -126,19 +145,20 @@ Cancelling an `asyncio` task does not forcibly stop a thread or a native functio
 
 ## Correctness and verification
 
-- The final matrix contains 510 distinct successful case keys, 510 successful unique cases, and no unmatched planned cases. One memory-guarded attempt succeeded on a later same-limit retry.
+- The preserved pre-correction full matrix contains 510 distinct successful case keys, 510 successful unique cases, and no unmatched planned cases. One memory-guarded attempt succeeded on a later same-limit retry. The corrected supplemental saturation run completed 18/18 cases with no errors/skips.
 - Exact checks passed for 486 embedding-mode outputs, 12 persisted disposable SQLite vector sets, 18 saturation bulk/query outputs, and 6 cancellation-completed outputs.
-- Differential and regression tests: 140 passed across the Phase 2B/2C/2D/2E experimental suites plus relevant production search tests. An initial verification command referenced a nonexistent aggregate filename and therefore ran no tests; it was corrected to the repository's actual test files, and the complete command passed.
+- Before the correction, 140 tests passed across the Phase 2B/2C/2D/2E experimental suites plus relevant production search tests. After the correction, all 25 Phase 2E tests passed, including the new deliberate slow-first-batch regression test; the 140-test suite was not rerun after the bounded correction, to keep the mandated verifier recheck focused on the reported blocker. An initial verification command referenced a nonexistent aggregate filename and therefore ran no tests; it was corrected to the repository's actual test files, and the pre-correction full suite passed.
 - Fresh release workspace validation: `cargo test --locked --offline --workspace` (13 Rust tests), `cargo fmt --all -- --check`, `cargo clippy --locked --offline --workspace --all-targets -- -D warnings`, and release build passed. Ruff check/format passed.
+- Independent scratch verification needed the pre-existing, untracked `scripts/performance/` reference helpers copied into `/tmp`; they were not added to this phase's commit. Its candidate archive contained 813 chunks while the dirty measured workspace had 814; the exact source of that pre-existing workspace delta was not established. The 814-corpus checksum remains recorded, and the mismatch limits clean-archive reproduction.
 - These finite tests establish evidence for the tested inputs and schedules only. They do not prove universal race freedom or every possible cancellation/interleaving behavior.
 
 ## Answers and next steps
 
 1. **Does releasing the GIL improve responsiveness?** It improves progress of other Python threads during native computation. It does not unblock a synchronous event-loop thread; E3 heartbeat delay remained about 189 ms median.
-2. **Must computation move to a worker?** For event-loop responsiveness during CPU-heavy work, yes: offload the synchronous operation. Releasing the GIL remains useful so other Python threads progress while the worker is computing.
+2. **Must computation move to a worker?** For event-loop responsiveness during CPU-heavy work, yes: offload the synchronous operation. Releasing the GIL remains useful so other Python threads progress while the worker is computing. The corrected worker pipeline also has a bounded reorder window.
 3. **When are workers counterproductive?** Small/short calls, high dispatch overhead, saturated CPUs, excessive queue depth, and extra workers competing for CPU/GIL. E5 was slower than E2 on the 814-input isolated batch.
 4. **Best batch size?** The measured compromise was around 256 for E5 on replicated 5k: lower RSS than full batch with modest throughput loss. Treat 128–256 as a candidate range, not a selected universal value.
-5. **What happens under saturation?** Bounded queues constrain pending work, but wait time and small-query tail latency grow; 2/4 workers did not consistently improve service.
+5. **What happens under saturation?** The corrected queue plus sliding window bounds in-flight batches; queue wait and small-query tail latency can still grow. The post-fix 1k rerun did not show a consistent service improvement from adding workers.
 6. **Can tasks be cancelled effectively?** The coroutine responds quickly when work is in a worker, but a running worker call is not killed. Cancellation is cooperative at batch boundaries; one residual batch remained.
 7. **Can large loads use bounded memory?** Output and queued work can be bounded by microlots. Source strings are still retained in full, so end-to-end bounded-memory streaming remains unproven.
 8. **Which architecture should continue?** Keep Python in production. Continue isolated Prototype B via one bounded worker, GIL-detached native calls, and a measured microlot candidate (128–256); retain Python fallback and reference behavior.
@@ -146,4 +166,4 @@ Cancelling an `asyncio` task does not forcibly stop a thread or a native functio
 
 ## Reproduce and inspect
 
-The runner, deterministic seed/order, complete measurements, checkpoints, hashes, failures, and limitations are recorded in [`results.json`](results.json). The implementation is in `experiments/rust_embeddings/bench/phase2e_concurrency.py`; focused tests are `experiments/rust_embeddings/tests/test_phase2e_concurrency.py` and `test_phase2e_native.py`. Use the pinned Nix dev shell and the project `.venv`; do not attribute old extension binaries to new code.
+The runner, deterministic seed/order, full historical measurements, corrected saturation supplement, checkpoints, hashes, failures, and limitations are recorded in [`results.json`](results.json). The initial unbounded-window result artifact is preserved separately. The implementation is in `experiments/rust_embeddings/bench/phase2e_concurrency.py`; focused tests are `experiments/rust_embeddings/tests/test_phase2e_concurrency.py` and `test_phase2e_native.py`. Use the pinned Nix dev shell and the project `.venv`; do not attribute old extension binaries to new code.

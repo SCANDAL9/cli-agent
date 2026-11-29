@@ -5,7 +5,7 @@
 **Do not integrate Rust into production yet.** Keep Python as the production implementation and behavioral oracle. Continue Prototype B as an isolated candidate using this provisional execution shape:
 
 1. A single bounded worker initially.
-2. A bounded queue (capacity 2 is the conservative starting point).
+2. A bounded queue (capacity 2 is the conservative starting point) plus a sliding in-flight window of `queue capacity + worker count`.
 3. Rust B called outside the event-loop thread.
 4. PyO3 `Python::detach` around native-only work.
 5. Incremental consumption in microlots; evaluate 128–256 items as a starting range, not a fixed contract.
@@ -28,7 +28,7 @@ On a replicated 5k input, E5 batch 256 was about 7.5% slower than a whole-batch 
 | Event-loop responsiveness | Worker variants reduce median heartbeat delay; sync GIL-detached E3 does not. | Offload synchronous CPU work; test the real call site and persistence path. |
 | GIL availability | Detached variants allow more Python counter progress during native compute. | Never infer event-loop responsiveness from GIL release alone. |
 | Throughput | Worker overhead hurts small work; 2/4 workers were inconsistent. | Start with one worker, add concurrency only against an explicit workload/SLO. |
-| Memory | Microlots reduce output/worker peaks; the harness still retains full input text. | Stream source ingestion before claiming end-to-end bounded memory. |
+| Memory | Microlots reduce output/worker peaks; a corrected sliding window also bounds out-of-order results; the harness still retains full input text. | Keep queued, running, and reordered batches inside the configured window; stream source ingestion before claiming end-to-end bounded memory. |
 | Cancellation | Coroutine cancellation was quick, but a running call finished its current microlot. | Define cancellation checkpoints and wait for worker completion; do not kill threads. |
 | Persistence | Synchronous SQLite/FTS5 on the event-loop thread leaves heartbeat tails. | Audit persistence separately; do not attribute all latency to embeddings. |
 | Correctness | Exact checks passed for tested vectors, ordering, SQLite sets, cancellation, and repeats. | Finite tests do not establish universal race freedom; keep Python fallback/reference. |
@@ -41,7 +41,7 @@ On a replicated 5k input, E5 batch 256 was about 7.5% slower than a whole-batch 
 - CPU saturation, excessive worker counts, unbounded queues, or workloads with significant Python work under the GIL.
 - Operations where the event loop remains blocked by unrelated synchronous I/O, such as the SQLite simulation here.
 
-The saturation probes did not show a stable monotonic benefit from two or four workers. At one worker, E5 small-query median was 13.95 ms; at two it was 19.22 ms; at four it rose to 28.06 ms, while bulk throughput peaked at two and declined at four. With only two repetitions, treat the figures as a warning about contention, not a capacity model.
+After correcting the reorder window, the supplemental 1k saturation rerun measured E5 small-query medians of 3.62, 4.31, and 8.26 ms with one, two, and four workers; bulk throughput medians were about 2,027, 2,832, and 2,729 chunks/s. With only two repetitions on a heavily loaded host, these figures do not establish an optimum. They do confirm that four workers admit a larger bounded in-flight window (12 versus 3 at one worker), so the memory/backpressure budget grows with worker count.
 
 ## Cancellation and overload policy
 

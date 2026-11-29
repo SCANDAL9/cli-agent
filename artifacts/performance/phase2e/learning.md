@@ -36,7 +36,7 @@ Rust ownership answers who is responsible for a value and when it is destroyed. 
 
 A worker pool reuses a bounded number of threads instead of creating one thread per request. It adds dispatch, queueing, wakeups, synchronization, context switches, and memory. When CPU is saturated, additional workers compete for cores and can increase tail latency even when they improve some aggregate throughput.
 
-Backpressure prevents producers from creating unlimited pending work. Here, the bounded asyncio queue has capacity proportional to worker count, and the consumer accepts one result batch at a time. Queue wait is measured separately from call latency. If arrival rate exceeds service rate, a bounded queue fills and submitters wait; this is safer than unbounded memory growth, but it does not make overload disappear.
+Backpressure prevents producers from creating unlimited pending work. A bounded input queue alone is insufficient when multiple consumers finish out of order: fast workers can repeatedly dequeue new batches while a slow early batch prevents ordered consumption, accumulating completed vectors in a reorder map. The corrected harness uses a sliding semaphore window of `queue_capacity + consumer_count`. A slot is acquired before submission and returned only after the batch is checksummed/consumed in input order and any optional isolated persistence completes. This bounds the combined queued, running, and reordered batches. Queue wait remains measured separately from call latency. If arrival rate exceeds service rate, the bounded window fills and submitters wait; overload is controlled, not eliminated.
 
 ### Cancellation and cooperative stop
 
@@ -44,7 +44,7 @@ Cancelling a coroutine changes its asyncio task state and delivers cancellation 
 
 ### Streaming and bounded memory
 
-Streaming means consuming data incrementally instead of materializing every input and every output simultaneously. A bounded queue and incremental checksum prevent an unbounded output backlog. However, the Phase 2E harness still loads all source strings into a Python list before processing. Its memory guarantee is therefore limited to queued work and output retention, not full source ingestion. The next proof would need a chunk iterator that reads and yields source text incrementally and a memory measurement across the complete path.
+Streaming means consuming data incrementally instead of materializing every input and every output simultaneously. The bounded queue, sliding in-flight window, and incremental checksum prevent an unbounded output/reordering backlog. However, the Phase 2E harness still loads all source strings into a Python list before processing. Its memory guarantee is therefore limited to pipeline work and output retention, not full source ingestion. The next proof would need a chunk iterator that reads and yields source text incrementally and a memory measurement across the complete path.
 
 ## Reading the variants
 
