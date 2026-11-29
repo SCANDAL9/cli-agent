@@ -38,6 +38,7 @@ def _detect_gcp_project() -> str:
 
 
 VALID_EFFORT_LEVELS: tuple[str, ...] = ("low", "medium", "high")
+VALID_EMBEDDING_PROVIDERS: tuple[str, ...] = ("python", "rust", "shadow")
 
 
 def normalize_effort(value: str | None, default: str = "medium") -> str:
@@ -57,6 +58,7 @@ class AgentConfig:
     auto_approve: bool = False
     timeout: float = 300.0
     effort: str = "medium"
+    embedding_provider: str = "python"
 
 
 @dataclass(frozen=True)
@@ -152,6 +154,16 @@ def load_config(config_path: Path | None = None) -> AgentConfig:
     raw_effort = os.getenv("CLI_AGENT_EFFORT") or defaults_sec.get("effort", "medium")
     effort = normalize_effort(str(raw_effort))
 
+    raw_embeddings = file_data.get("embeddings")
+    embeddings_sec: dict[str, Any] = raw_embeddings if isinstance(raw_embeddings, dict) else {}
+    raw_embedding_provider = os.getenv("CLI_AGENT_EMBEDDING_PROVIDER")
+    if raw_embedding_provider is None:
+        raw_embedding_provider = embeddings_sec.get("provider", "python")
+    embedding_provider = str(raw_embedding_provider).strip().lower()
+    if embedding_provider not in VALID_EMBEDDING_PROVIDERS:
+        accepted = ", ".join(VALID_EMBEDDING_PROVIDERS)
+        raise ValueError(f"CLI_AGENT_EMBEDDING_PROVIDER must be one of: {accepted}.")
+
     return AgentConfig(
         project=project,
         location=location,
@@ -160,6 +172,7 @@ def load_config(config_path: Path | None = None) -> AgentConfig:
         auto_approve=auto_approve,
         timeout=timeout,
         effort=effort,
+        embedding_provider=embedding_provider,
     )
 
 

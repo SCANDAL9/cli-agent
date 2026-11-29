@@ -10,6 +10,7 @@ import logging
 import math
 import re
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -372,6 +373,14 @@ class HybridSearchEngine:
     def _get_connection(self) -> StorageConnection:
         return self.storage_engine.connect()
 
+    async def aclose(self) -> None:
+        """Close optional provider-owned resources without coupling to a backend."""
+        closer = getattr(self.embedding_provider, "aclose", None)
+        if closer is not None:
+            result = closer()
+            if hasattr(result, "__await__"):
+                await result
+
     def _init_db(self) -> None:
         with self._get_connection() as conn:
             cursor = conn.cursor()
@@ -564,15 +573,41 @@ class HybridSearchEngine:
 
 # Global singleton instance for tools and REPL
 _global_search_engine: HybridSearchEngine | None = None
+_embedding_provider_factory: Callable[[], EmbeddingProvider] | None = None
+
+
+def configure_embedding_provider_factory(
+    factory: Callable[[], EmbeddingProvider] | None,
+) -> None:
+    """Set the app-level provider factory before the lazy search engine exists."""
+    global _embedding_provider_factory
+    if _global_search_engine is not None:
+        raise RuntimeError("cannot configure embeddings after search engine creation")
+    _embedding_provider_factory = factory
 
 
 def get_hybrid_search_engine() -> HybridSearchEngine:
     global _global_search_engine
     if _global_search_engine is None:
-        _global_search_engine = HybridSearchEngine()
+        provider = (
+            _embedding_provider_factory() if _embedding_provider_factory is not None else None
+        )
+        _global_search_engine = HybridSearchEngine(embedding_provider=provider)
     return _global_search_engine
 
 
+async def close_hybrid_search_engine() -> None:
+    """Drain and close the current engine before its event loop shuts down."""
+    global _global_search_engine, _embedding_provider_factory
+    engine = _global_search_engine
+    _global_search_engine = None
+    _embedding_provider_factory = None
+    if engine is not None:
+        await engine.aclose()
+
+
 def set_hybrid_search_engine(engine: HybridSearchEngine | None) -> None:
-    global _global_search_engine
+    global _global_search_engine, _embedding_provider_factory
     _global_search_engine = engine
+    if engine is None:
+        _embedding_provider_factory = None

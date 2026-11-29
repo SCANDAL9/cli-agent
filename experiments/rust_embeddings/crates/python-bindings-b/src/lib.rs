@@ -102,6 +102,32 @@ fn embed_python_string(value: &Bound<'_, PyAny>, dimensions: isize) -> PyResult<
     }
 }
 
+enum OwnedPythonText {
+    Utf8(String),
+    Codepoints(Vec<u32>),
+}
+
+fn owned_python_text(value: &Bound<'_, PyAny>) -> PyResult<OwnedPythonText> {
+    let text = checked_python_string(value)?;
+    match text.to_str() {
+        Ok(text) => Ok(OwnedPythonText::Utf8(text.to_owned())),
+        Err(error) if error.is_instance_of::<PyUnicodeEncodeError>(value.py()) => {
+            decode_surrogatepass_utf32(text).map(OwnedPythonText::Codepoints)
+        }
+        Err(error) => Err(error),
+    }
+}
+
+fn embed_owned_python_text(
+    text: OwnedPythonText,
+    dimensions: isize,
+) -> Result<Vec<f64>, EmbeddingError> {
+    match text {
+        OwnedPythonText::Utf8(text) => embed_text_core(&text, dimensions),
+        OwnedPythonText::Codepoints(codepoints) => embed_codepoints_core(&codepoints, dimensions),
+    }
+}
+
 #[pyfunction]
 fn embed_text(text: &Bound<'_, PyAny>, dimensions: &Bound<'_, PyAny>) -> PyResult<Vec<f64>> {
     let dimensions = extract_dimensions(dimensions)?;
@@ -122,6 +148,49 @@ fn embed_texts(texts: &Bound<'_, PyAny>, dimensions: &Bound<'_, PyAny>) -> PyRes
         embeddings.push(embed_python_string(&item, dimensions)?);
     }
     Ok(embeddings)
+}
+
+#[pyfunction]
+fn embed_text_gil_released(
+    py: Python<'_>,
+    text: &Bound<'_, PyAny>,
+    dimensions: &Bound<'_, PyAny>,
+) -> PyResult<Vec<f64>> {
+    let dimensions = extract_dimensions(dimensions)?;
+    let text = owned_python_text(text)?;
+    py.detach(move || embed_owned_python_text(text, dimensions))
+        .map_err(map_embedding_error)
+}
+
+#[pyfunction]
+fn embed_texts_gil_released(
+    py: Python<'_>,
+    texts: &Bound<'_, PyAny>,
+    dimensions: &Bound<'_, PyAny>,
+) -> PyResult<Vec<Vec<f64>>> {
+    let dimensions = extract_dimensions(dimensions)?;
+    let iterator = texts.try_iter()?;
+    let mut owned_texts = Vec::new();
+
+    for item in iterator {
+        let item = item?;
+        owned_texts
+            .try_reserve(1)
+            .map_err(|_| PyMemoryError::new_err("unable to allocate embedding batch"))?;
+        owned_texts.push(owned_python_text(&item)?);
+    }
+
+    py.detach(move || {
+        let mut embeddings = Vec::new();
+        embeddings
+            .try_reserve(owned_texts.len())
+            .map_err(|_| EmbeddingError::AllocationFailed)?;
+        for text in owned_texts {
+            embeddings.push(embed_owned_python_text(text, dimensions)?);
+        }
+        Ok(embeddings)
+    })
+    .map_err(map_embedding_error)
 }
 
 fn digest_hex(digest: [u8; 16]) -> String {
@@ -186,6 +255,8 @@ fn _trace_embed_text<'py>(
 fn phase2c_native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(embed_text, module)?)?;
     module.add_function(wrap_pyfunction!(embed_texts, module)?)?;
+    module.add_function(wrap_pyfunction!(embed_text_gil_released, module)?)?;
+    module.add_function(wrap_pyfunction!(embed_texts_gil_released, module)?)?;
     module.add_function(wrap_pyfunction!(_trace_embed_text, module)?)?;
     Ok(())
 }

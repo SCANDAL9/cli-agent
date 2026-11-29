@@ -5,6 +5,7 @@ prompt_toolkit history/autocompletion, and real-time SSE streaming.
 """
 
 import asyncio
+import logging
 import re
 import shutil
 import sys
@@ -58,7 +59,11 @@ from .models import ModelCatalogEntry, fetch_model_garden_catalog
 from .notifications import send_background_notification
 from .pr import CIWatcher, PRSynthesizer, detect_git_host_provider
 from .preflight import PreflightEngine, ProjectSelector, ServiceUsageManager
-from .search import get_hybrid_search_engine
+from .search import (
+    close_hybrid_search_engine,
+    configure_embedding_provider_factory,
+    get_hybrid_search_engine,
+)
 from .security import RiskLevel, SecurityPolicy
 from .session import SessionStore, generate_session_id
 from .tdd import AutonomousTDDEngine
@@ -87,6 +92,33 @@ from .worktree import DiffViewer, WorktreeManager, WorktreeSession
 
 matugen_palette: MatugenPalette = load_matugen_palette()
 console = Console(theme=build_rich_theme(matugen_palette))
+logger = logging.getLogger(__name__)
+
+
+def _configure_embedding_provider(config: Any) -> None:
+    """Configure the lazy search provider from the app's explicit setting."""
+    mode = config.embedding_provider
+    logger.info(
+        "embedding provider selected",
+        extra={"embedding_event": {"event": "provider_selected", "provider": mode}},
+    )
+    if mode == "python":
+        configure_embedding_provider_factory(None)
+        return
+
+    # This adapter imports the native module only after an embedding is requested.
+    from .rust_embedding_provider import create_embedding_provider
+
+    configure_embedding_provider_factory(lambda: create_embedding_provider(mode))
+
+
+async def _run_cli_with_cleanup(awaitable: Any) -> Any:
+    """Close provider-owned workers before the CLI event loop is torn down."""
+    try:
+        return await awaitable
+    finally:
+        await close_hybrid_search_engine()
+
 
 SLASH_COMMANDS = [
     "/auto",
@@ -1492,6 +1524,7 @@ async def _run_interactive_session(
     continue_last: bool = False,
 ) -> None:
     cfg = load_config()
+    _configure_embedding_provider(cfg)
     model = model_override or cfg.model
     memory_store = MemoryStore()
     session_store = SessionStore()
@@ -2744,6 +2777,7 @@ async def run_oneshot(
     continue_last: bool = False,
 ) -> None:
     cfg = load_config()
+    _configure_embedding_provider(cfg)
     model = model_override or cfg.model
     memory_store = MemoryStore()
     session_store = SessionStore()
@@ -2906,15 +2940,23 @@ def main() -> None:
 
     if cli_args:
         prompt = " ".join(cli_args)
-        asyncio.run(run_oneshot(prompt, **oneshot_kwargs))
+        asyncio.run(
+            _run_cli_with_cleanup(run_oneshot(prompt, **oneshot_kwargs))
+        )
     elif not sys.stdin.isatty():
         prompt = sys.stdin.read().strip()
         if prompt:
-            asyncio.run(run_oneshot(prompt, **oneshot_kwargs))
+            asyncio.run(
+                _run_cli_with_cleanup(run_oneshot(prompt, **oneshot_kwargs))
+            )
         else:
-            asyncio.run(run_interactive(**interactive_kwargs))
+            asyncio.run(
+                _run_cli_with_cleanup(run_interactive(**interactive_kwargs))
+            )
     else:
-        asyncio.run(run_interactive(**interactive_kwargs))
+        asyncio.run(
+            _run_cli_with_cleanup(run_interactive(**interactive_kwargs))
+        )
 
 
 if __name__ == "__main__":
