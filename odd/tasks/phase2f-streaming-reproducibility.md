@@ -182,11 +182,11 @@ User requirements:
 Acceptance: Create the four requested files without overwriting earlier artifacts. Answer all eleven report questions with evidence, limits, invalid/incomplete runs, and a readiness classification (apt, conditional, or not ready). Include the requested learning concepts with experimental code references. Stop before any production integration or internal parallelism and await explicit approval.
 
 ## Tasks
-- T1 — S1; route: inline after read-only explorer; status: complete; evidence/commit: clean HEAD is 813, dirty LSP source is 814; clean-source Phase 2F test replay passed.
-- T2 — S2; route: inline; status: complete; evidence/commit: audit documented production pipeline at `src/cli_agent/search.py:229–562`.
-- T3 — S3, S7; route: inline; status: complete; evidence/commit: bounded stream, lifecycle tests, 21 focused tests; final commit recorded in L7.
-- T4 — S4, S5, S6; route: inline; status: complete with safety-gated 50k skips; evidence/commit: 110 timed cases, exact checksums, storage comparison; no cap raised.
-- T5 — S8, S9; route: inline; status: complete; evidence/commit: report, results, learning, conditional readiness decision.
+- T1 — S1; route: inline after read-only explorer; status: complete; evidence/commit: clean HEAD is 813, dirty LSP source is 814; clean-source Phase 2F test replay passed; `e06579a`.
+- T2 — S2; route: inline; status: complete; evidence/commit: audit documented production pipeline at `src/cli_agent/search.py:229–562`; `e06579a`.
+- T3 — S3, S7; route: inline; status: complete; evidence/commit: bounded stream, lifecycle tests, 21 focused tests; `e06579a`.
+- T4 — S4, S5, S6; route: inline; status: complete with safety-gated 50k skips; evidence/commit: 110 timed cases, exact checksums, storage comparison; no cap raised; `e06579a`.
+- T5 — S8, S9; route: inline; status: complete; evidence/commit: report, results, learning, conditional readiness decision; `e06579a`.
 
 ## Log
 
@@ -467,5 +467,9 @@ The dedicated source audit proved Phase 0's `lsp.py` digest matches the dirty lo
 - Parent spot-check reran the documented Cargo metadata command successfully. All three results/checkpoint pairs are byte-identical; final result/checkpoint SHA-256 is `d3634cae8d0a73f8179026101b8a9a4fb5b6b580f4021a4828647cc526eef616`.
 - Final artifacts, test counts, and the conditional readiness decision were read back. Readiness remains conditional for a future opt-in experiment only; Prototype B is not integrated or production-ready by default.
 - Risk: item 4 (worker/queue cancellation, bounded in-flight concurrency, and shutdown behavior).
-- Work-unit commit: pending final local commit identity.
+- Work-unit commit `e06579a` (`feat(perf): add bounded phase2f streaming audit`) contains the harness, regressions, and requested artifacts. This stays local; no push or PR was performed.
+
+### L8 — Task evidence recorded
+
+- Recorded `e06579a` against T1–T5 after verifying the commit and staged scope. The documentation-only task tracker update is the closure record; unrelated dirty files remain unstaged and unchanged.
 
