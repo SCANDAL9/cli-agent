@@ -65,7 +65,7 @@ def test_synthetic_code_files_index_to_the_requested_chunk_count(tmp_path: Path)
 def test_resource_preflight_fails_closed_below_memory_or_disk_reserve() -> None:
     allowed, reason = resource_preflight(
         size=50_000,
-        available_memory=700 * 1024 * 1024,
+        available_memory=511 * 1024 * 1024,
         free_disk=1024 * 1024 * 1024,
     )
     assert not allowed
@@ -85,7 +85,7 @@ def test_resource_preflight_fails_closed_below_memory_or_disk_reserve() -> None:
 
     allowed, reason = resource_preflight(
         size=50_000,
-        available_memory=704 * 1024 * 1024,
+        available_memory=512 * 1024 * 1024,
         free_disk=1024 * 1024 * 1024,
     )
     assert allowed, reason
