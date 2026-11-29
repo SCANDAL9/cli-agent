@@ -82,7 +82,7 @@ User requirements:
 > “Comprueba igualdad exacta mediante validación incremental o checksums reproducibles.”
 > “No cambies el almacenamiento de producción.”
 
-Acceptance: Bound pending work; validate ordered bitwise results or reproducible checksums while discarding each completed microlot; distinguish implementation memory from harness retention.
+Acceptance: Bound queued, running, and out-of-order completed batches with a sliding in-flight window; validate ordered bitwise results or reproducible checksums while discarding each completed microlot; distinguish implementation memory from harness retention.
 
 ### S6 — Probe saturation, cancellation, and recovery safely
 User requirements:
@@ -152,8 +152,8 @@ Acceptance: Preserve A/B and historical output; final report answers all nine qu
 ## Tasks
 - T1 — S1; route: inline; status: complete; evidence: recovered pinned Nix devShell without installs/updates; fresh release extensions and hashes recorded; differential tests passed.
 - T2 — S2–S4, S8; route: inline; status: complete; evidence: E0–E5 bindings and heartbeat/GIL probes; exact output checks; 140 focused/regression tests passed; commit: pending.
-- T3 — S5–S7, S8; route: inline; status: complete; evidence: 8–512 microlot sweep, incremental checksum consumer, aggregate RSS guard, atomic checkpoints, saturation/cancellation probes; no 50k full-batch run; commit: pending.
-- T4 — S9; route: inline; status: complete; evidence: four final artifacts written and read back; limitations and approval boundary documented; commit: pending.
+- T3 — S5–S7, S8; route: inline; status: in progress after independent verification; evidence: initial 8–512 microlot sweep and aggregate RSS guard; ordered-result window correction and bounded saturation rerun pending closure; commit: pending.
+- T4 — S9; route: inline; status: in progress after independent verification; evidence: initial four artifacts complete; correcting the report's multi-worker retention claim and preserving separate pre/post-fix results; commit: pending.
 
 ## Log
 
@@ -356,3 +356,9 @@ The final JSON has 510 unique successful case keys across all sections, exact ch
 ### L4 — Verification and phase boundary
 
 Focused Python tests (140 passed), Ruff check/format, Rust workspace tests (13 passed), fmt, Clippy, release build, and fresh extension import all passed. One initial pytest invocation used a nonexistent aggregate filename, ran no tests, and was corrected before the final passing run. The final report, results, learning guide, and reversible decision record are in `artifacts/performance/phase2e/`. No production integration, storage/search change, or inner-kernel parallelism is authorized by this phase.
+
+### L5 — Independent verification correction
+
+Independent verification found that a bounded input queue alone did not bound the `pending` map: with two/four consumers and a delayed first batch, later consumers could drain the queue and retain out-of-order vectors. A parent spot-check confirmed the code path at the result insertion/drain loop. The initial regression test reproduced 32 pending batches for 32 one-item jobs. Add a sliding semaphore window sized to queue capacity plus consumer count, held until ordered consumption and optional persistence finish; recheck the affected behavior, replace the erroneous “at most one result batch” claim, and keep the original Phase2E measurements intact with explicit pre-fix provenance.
+
+The independent verifier also observed that candidate-archive test collection needs the pre-existing untracked `scripts/performance/` reference helpers, and that the archived commit's corpus had 813 chunks while the dirty working tree measured 814. Both are pre-existing workspace inputs, not Phase2E source regressions; helpers were copied to verifier scratch only. Risk: item 4 (worker scheduling, backpressure, and async/native cancellation cross concurrency boundaries).

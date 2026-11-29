@@ -109167,5 +109167,182 @@
       "sha256_length_framed_utf8": "50b7f3cd6fa4683aa2df0be5aeaee15edf78e8fa1c97f0148e3d3f9c956ebae7",
       "unique_texts": 647
     }
+  },
+  "post_fix_validation": {
+    "scope": "Focused correction validation; initial all-section timing samples remain immutable pre-fix history.",
+    "issue": "A bounded input queue did not bound the out-of-order result map when multiple consumers completed later batches before a slow earlier batch.",
+    "policy": "Acquire a semaphore slot before submission; cap unconsumed queued, running, and reordered batches at queue_capacity + consumer_count; release only after ordered consumption and optional isolated persistence.",
+    "initial_full_matrix": {
+      "artifact": "results.pre-reorder-window-fix.json",
+      "artifact_sha256": "aa2685d19cf3f944cdde3d59564d6dc82006134c53c820c2c072919beb193e8c",
+      "runner_sha256": "2f9c8b375130cdb6f57cf6a646ccbd1a0eb0cc5c6dc4c52dbf2702f303aeb405",
+      "candidate_commit": "3359a61d34053e763f1c660d869907dbfa84b4e8",
+      "note": "The 510-case full matrix was measured before the reorder-window correction. Do not attribute its multi-worker saturation values to the corrected runner."
+    },
+    "corrected_runner_sha256": "acfe4091c0a523e27f80b7af1adf0fa5748935de292976eee70b1a0c3a316d8e",
+    "corrected_test_sha256": "3a3b18939b866f1a1caef987c34b9bff49ce3f04180b06586fd3a7ff4c874256",
+    "regression_probe": {
+      "test": "experiments/rust_embeddings/tests/test_phase2e_concurrency.py::test_out_of_order_worker_results_obey_a_bounded_in_flight_window",
+      "red_before_fix": "32 pending result batches for 32 one-item inputs; expected bound was exceeded.",
+      "post_fix": {
+        "input_count": 32,
+        "variant": "E5",
+        "batch_size": 1,
+        "workers": 2,
+        "queue_capacity": 2,
+        "window_capacity": 4,
+        "max_unconsumed_batches": 4,
+        "max_pending_result_batches": 4,
+        "exact_reference_match": true,
+        "embedding_bits_sha256": "9bbdec660fb9c33d9188da3626c33f44624d5d9d4e5c1cc030f1e97030e8fc8c"
+      }
+    },
+    "corrected_saturation_run": {
+      "artifact": "saturation.postfix.results.json",
+      "artifact_sha256": "5236f48606876dd334723e191f820c8d02b895fae413e11410cd8f8895e11c41",
+      "source_runner_sha256": "acfe4091c0a523e27f80b7af1adf0fa5748935de292976eee70b1a0c3a316d8e",
+      "section": "saturation",
+      "section_status": "complete",
+      "top_level_status": "partial because only the saturation section was requested",
+      "planned_cases": 18,
+      "successful_cases": 18,
+      "errors_or_skips": 0,
+      "exact_bulk_and_query_checks": 36,
+      "max_pending_result_batches": 8,
+      "max_unconsumed_batches": 12,
+      "max_window_capacity": 12,
+      "load_average_1_5_15m": [
+        7.89,
+        8.01,
+        8.26
+      ],
+      "started_at_utc": "2026-11-29T03:48:53.362660+00:00",
+      "completed_at_utc": "2026-11-29T03:49:30.447711+00:00",
+      "seed": 773858833,
+      "group_summary": [
+        {
+          "variant": "E1",
+          "workers": 1,
+          "queue_capacity": 2,
+          "repetitions": 2,
+          "query_median_ms": 13.31,
+          "query_p95_nearest_rank_ms": 16.29,
+          "bulk_throughput_median_items_per_second": 997.0,
+          "aggregate_rss_median_mib": 99.9,
+          "max_pending_result_batches": 1,
+          "max_unconsumed_batches": 3,
+          "unconsumed_window_capacity": 3
+        },
+        {
+          "variant": "E1",
+          "workers": 2,
+          "queue_capacity": 4,
+          "repetitions": 2,
+          "query_median_ms": 28.27,
+          "query_p95_nearest_rank_ms": 28.95,
+          "bulk_throughput_median_items_per_second": 919.3,
+          "aggregate_rss_median_mib": 100.7,
+          "max_pending_result_batches": 3,
+          "max_unconsumed_batches": 6,
+          "unconsumed_window_capacity": 6
+        },
+        {
+          "variant": "E1",
+          "workers": 4,
+          "queue_capacity": 8,
+          "repetitions": 2,
+          "query_median_ms": 49.44,
+          "query_p95_nearest_rank_ms": 56.0,
+          "bulk_throughput_median_items_per_second": 782.9,
+          "aggregate_rss_median_mib": 101.6,
+          "max_pending_result_batches": 5,
+          "max_unconsumed_batches": 12,
+          "unconsumed_window_capacity": 12
+        },
+        {
+          "variant": "E4",
+          "workers": 1,
+          "queue_capacity": 2,
+          "repetitions": 2,
+          "query_median_ms": 11.31,
+          "query_p95_nearest_rank_ms": 22.44,
+          "bulk_throughput_median_items_per_second": 2082.5,
+          "aggregate_rss_median_mib": 98.3,
+          "max_pending_result_batches": 1,
+          "max_unconsumed_batches": 3,
+          "unconsumed_window_capacity": 3
+        },
+        {
+          "variant": "E4",
+          "workers": 2,
+          "queue_capacity": 4,
+          "repetitions": 2,
+          "query_median_ms": 15.11,
+          "query_p95_nearest_rank_ms": 23.75,
+          "bulk_throughput_median_items_per_second": 2430.1,
+          "aggregate_rss_median_mib": 98.7,
+          "max_pending_result_batches": 2,
+          "max_unconsumed_batches": 6,
+          "unconsumed_window_capacity": 6
+        },
+        {
+          "variant": "E4",
+          "workers": 4,
+          "queue_capacity": 8,
+          "repetitions": 2,
+          "query_median_ms": 1.74,
+          "query_p95_nearest_rank_ms": 3.24,
+          "bulk_throughput_median_items_per_second": 2280.2,
+          "aggregate_rss_median_mib": 99.7,
+          "max_pending_result_batches": 8,
+          "max_unconsumed_batches": 12,
+          "unconsumed_window_capacity": 12
+        },
+        {
+          "variant": "E5",
+          "workers": 1,
+          "queue_capacity": 2,
+          "repetitions": 2,
+          "query_median_ms": 3.62,
+          "query_p95_nearest_rank_ms": 4.41,
+          "bulk_throughput_median_items_per_second": 2027.1,
+          "aggregate_rss_median_mib": 98.4,
+          "max_pending_result_batches": 1,
+          "max_unconsumed_batches": 3,
+          "unconsumed_window_capacity": 3
+        },
+        {
+          "variant": "E5",
+          "workers": 2,
+          "queue_capacity": 4,
+          "repetitions": 2,
+          "query_median_ms": 4.31,
+          "query_p95_nearest_rank_ms": 8.14,
+          "bulk_throughput_median_items_per_second": 2831.5,
+          "aggregate_rss_median_mib": 98.9,
+          "max_pending_result_batches": 3,
+          "max_unconsumed_batches": 6,
+          "unconsumed_window_capacity": 6
+        },
+        {
+          "variant": "E5",
+          "workers": 4,
+          "queue_capacity": 8,
+          "repetitions": 2,
+          "query_median_ms": 8.26,
+          "query_p95_nearest_rank_ms": 9.29,
+          "bulk_throughput_median_items_per_second": 2728.6,
+          "aggregate_rss_median_mib": 99.9,
+          "max_pending_result_batches": 7,
+          "max_unconsumed_batches": 12,
+          "unconsumed_window_capacity": 12
+        }
+      ]
+    },
+    "verification_limits": [
+      "The complete 140-test suite passed before the correction; after it, the 25-test Phase 2E suite and the targeted reordered-batch regression passed. The broad suite was not rerun after correction.",
+      "The full embedding/microlot matrix was not rerun; single-consumer cells use the same natural queue-plus-consumer bound but do not measure semaphore overhead.",
+      "Clean archive verification required copying pre-existing untracked scripts/performance reference helpers into temporary scratch. The candidate archive corpus had 813 chunks versus 814 in the measured dirty workspace; the precise pre-existing delta was not isolated."
+    ]
   }
 }

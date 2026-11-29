@@ -350,6 +350,9 @@ async def _pipeline(
 ) -> dict[str, Any]:
     loop = asyncio.get_running_loop()
     queue: asyncio.Queue[Any] = asyncio.Queue(maxsize=max(1, queue_capacity))
+    consumer_count = max(1, workers)
+    unconsumed_window_capacity = queue.maxsize + consumer_count
+    unconsumed_window = asyncio.Semaphore(unconsumed_window_capacity)
     digest = hashlib.sha256()
     pending: dict[int, tuple[list[str], list[list[float]]]] = {}
     call_samples: list[int] = []
@@ -357,23 +360,33 @@ async def _pipeline(
     persistence_samples: list[int] = []
     max_queue_depth = 0
     max_pending_results = 0
+    unconsumed_batches = 0
+    max_unconsumed_batches = 0
     next_sequence = 0
     input_count = len(texts)
     size = input_count if batch_size <= 0 else batch_size
     batch_count = math.ceil(input_count / size) if size else 0
 
     async def producer() -> None:
-        nonlocal max_queue_depth
+        nonlocal max_queue_depth, max_unconsumed_batches, unconsumed_batches
         for sequence, start in enumerate(range(0, input_count, size)):
             batch = texts[start : start + size]
-            await queue.put((sequence, start, batch, time.perf_counter_ns()))
+            await unconsumed_window.acquire()
+            unconsumed_batches += 1
+            max_unconsumed_batches = max(max_unconsumed_batches, unconsumed_batches)
+            try:
+                await queue.put((sequence, start, batch, time.perf_counter_ns()))
+            except BaseException:
+                unconsumed_batches -= 1
+                unconsumed_window.release()
+                raise
             max_queue_depth = max(max_queue_depth, queue.qsize())
         for _ in range(max(1, workers)):
             await queue.put(None)
             max_queue_depth = max(max_queue_depth, queue.qsize())
 
     async def consumer() -> None:
-        nonlocal max_pending_results, next_sequence
+        nonlocal max_pending_results, max_unconsumed_batches, next_sequence, unconsumed_batches
         while True:
             item = await queue.get()
             if item is None:
@@ -412,10 +425,12 @@ async def _pipeline(
                         _persist_batch(connection, ordered_texts, ordered_vectors, first)
                     )
                 next_sequence += 1
+                unconsumed_batches -= 1
+                unconsumed_window.release()
             queue.task_done()
 
     producer_task = asyncio.create_task(producer())
-    consumers = [asyncio.create_task(consumer()) for _ in range(max(1, workers))]
+    consumers = [asyncio.create_task(consumer()) for _ in range(consumer_count)]
     try:
         await asyncio.gather(producer_task, *consumers)
         await queue.join()
@@ -433,6 +448,8 @@ async def _pipeline(
         "worker_count": workers if _variant_uses_worker(variant) else 0,
         "queue_capacity": queue.maxsize,
         "max_queue_depth": max_queue_depth,
+        "unconsumed_batch_window_capacity": unconsumed_window_capacity,
+        "max_unconsumed_batches": max_unconsumed_batches,
         "max_pending_result_batches": max_pending_results,
         "call_latency_ns": call_samples,
         "call_latency_summary": summarize_ns(call_samples),
@@ -1486,7 +1503,7 @@ def _save_initial_results(
             "IQR": "inclusive quartiles, Q3 minus Q1",
             "checksums": "SHA-256 over length-prefixed f64 bit patterns in input order",
             "batch_mode": "0 means full batch; positive values stream in ordered microlots",
-            "worker_queue": "bounded asyncio queue plus at most one submitted batch per consumer thread",
+            "worker_queue": "bounded asyncio queue plus a sliding window limiting all queued, running, and reordered results to queue capacity plus consumer count",
             "cancellation": "coroutine cancellation and worker completion measured separately; no thread force termination",
             "gil_probe": "separate compute-only Python-thread progress probe without SQLite/FTS5; instrumented and excluded from timed comparisons",
         },

@@ -224,6 +224,52 @@ def test_pipeline_surfaces_worker_setup_errors_instead_of_hanging() -> None:
         raise AssertionError("missing worker executor was not surfaced")
 
 
+def test_out_of_order_worker_results_obey_a_bounded_in_flight_window(
+    monkeypatch: Any,
+) -> None:
+    texts = ["slow-first", *(f"token-{index}" for index in range(31))]
+    expected = harness.reference_bits_sha256(texts)
+    runtime = harness._runtime()
+    reference = runtime["reference_type"]()
+    dispatcher = runtime["make_dispatcher"](True)
+    original_timed_batch = harness._timed_batch
+
+    def delayed_first_batch(
+        variant: str,
+        batch: list[str],
+        dimensions: int,
+        reference: Any,
+        dispatcher: Any,
+    ) -> tuple[list[list[float]], int, int]:
+        if batch and batch[0] == "slow-first":
+            time.sleep(0.1)
+        return original_timed_batch(variant, batch, dimensions, reference, dispatcher)
+
+    monkeypatch.setattr(harness, "_timed_batch", delayed_first_batch)
+
+    async def run() -> dict[str, Any]:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            return await harness._pipeline(
+                texts=texts,
+                variant="E5",
+                dimensions=64,
+                batch_size=1,
+                queue_capacity=2,
+                workers=2,
+                reference=reference,
+                dispatcher=dispatcher,
+                expected_sha256=expected,
+                executor=executor,
+            )
+
+    result = asyncio.run(run())
+    assert result["exact_reference_match"] is True
+    assert result["max_pending_result_batches"] <= 4
+    assert result["max_pending_result_batches"] < len(texts)
+    assert result["max_unconsumed_batches"] <= 4
+    assert result["unconsumed_batch_window_capacity"] == 4
+
+
 def test_index_simulation_persists_exact_ordered_vectors_in_isolated_sqlite() -> None:
     texts = ["token auth", "", "myHTTPServer"]
     expected = harness.reference_bits_sha256(texts)
