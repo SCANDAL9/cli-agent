@@ -81,7 +81,7 @@ Checks: Focused dispatcher test suite, scale harness validation, JSON/report con
 - T1 — Add conservative experimental dimension dispatcher and differential coverage; S1; inline; complete; commit: `9dfab69`.
 - T2 — Add deterministic scale workload/harness, safety gates, and run bounded measurements; S3; inline; complete with resource-limited cases documented; commits: `115ee08`, `70b75cd`, `5e1b990`, `5e2f541`.
 - T3 — Write architecture, Unicode, concurrency, search, and learning analyses; S2,S4-S6; inline; complete; commit: `9170cdb`.
-- T4 — Generate Phase 2D report/results and validate evidence/scope; S1-S7; inline; pending; commit: pending.
+- T4 — Generate Phase 2D report/results and validate evidence/scope; S1-S7; inline; complete; commit: `91a08c6`.
 
 ## Log
 
@@ -252,3 +252,7 @@ Detente al finalizar la Fase 2D y espera mi aprobación antes de iniciar los exp
 ### L8 — Select B provisionally and document maintenance/future experiments
 
 2026-11-28: Wrote `artifacts/performance/phase2d/architecture_decision.md` and `learning.md`. Decision: keep production Python as-is and continue Prototype B only as an isolated research candidate behind the strict fallback dispatcher. The decision considers performance, CPU, RSS/Python allocations, code/Unicode complexity, dependencies, compatibility, compile cost, artifact size, portability, and regression risk. It explicitly records cold build time and portable wheel size as unmeasured. Unicode table regeneration reproduced its expected unformatted SHA (`0488c342...`); parsed table ranges exactly match the cargo-formatted checked-in source despite different byte layout. The docs define the six concurrency variants and a future JSON/cosine/vector-index comparison plan without implementation. Structural artifact checks and `git diff --cached --check` pass; runtime command: N/A (documentation-only). Risk: none; only isolated Phase 2D documentation changed. Work-unit commit: `9170cdb` (`docs(experiments): decide phase2d architecture`).
+
+### L9 — Deliver the Phase 2D evidence and stop at the approval boundary
+
+2026-11-28: Generated `artifacts/performance/phase2d/report.md` and the expanded `results.json`, preserving all raw timings and workload hashes plus compatibility, Unicode, concurrency, and search follow-up metadata. Archived the earlier no-measurement preflight and unknown-cause exit-143 run event without inventing a cause. JSON parsing and schema/scenario/checksum assertions pass. Scale status remains `partial` because the 384 MiB safety guard prevented timing in specified 10k/50k variants; successful comparison cases remain exact. The full experimental suite passed 109 tests, the dispatch suite passed 31, and Ruff, format check, `git diff --check`, Unicode generator output/hash plus semantic range comparison passed. No production, packaging, storage, dependency, toolchain, concurrency, or search code changes were made. Risk: none; isolated Phase 2D report/results/probe artifacts only. Work-unit commit: `91a08c6` (`docs(experiments): report phase2d findings and evidence`). Phase 2D is complete; next work awaits explicit user approval.
