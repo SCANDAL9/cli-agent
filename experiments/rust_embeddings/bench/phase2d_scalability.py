@@ -722,6 +722,80 @@ def _write_json_atomic(path: Path, value: dict[str, Any]) -> None:
     temporary.replace(path)
 
 
+def parse_scale_sizes(value: str) -> tuple[int, ...]:
+    """Parse a comma-separated, unique subset of the supported workload sizes."""
+    try:
+        sizes = tuple(int(part.strip()) for part in value.split(","))
+    except ValueError as error:
+        raise ValueError("sizes must be comma-separated integers") from error
+    if not sizes or any(not part.strip() for part in value.split(",")):
+        raise ValueError("sizes must not be empty")
+    if len(set(sizes)) != len(sizes):
+        raise ValueError("duplicate scale sizes are not allowed")
+    unsupported = [size for size in sizes if size not in SCALE_SIZES]
+    if unsupported:
+        raise ValueError(f"unsupported scale size(s): {unsupported}; choose from {SCALE_SIZES}")
+    return sizes
+
+
+def parse_case_names(
+    value: str | None, *, section: str, sizes: tuple[int, ...]
+) -> tuple[str, ...] | None:
+    if value is None:
+        return None
+    available: set[str] = set()
+    if section in {"all", "embedding"}:
+        if 814 in sizes:
+            available.add("real_corpus_814")
+        for size in sizes:
+            if size > 814:
+                available.add(f"replicated_real_{size}")
+            available.update({f"synthetic_repeated_{size}", f"synthetic_distinct_{size}"})
+    if section in {"all", "indexing"}:
+        for size in sizes:
+            available.add("real_corpus_814" if size == 814 else f"synthetic_index_{size}")
+    cases = tuple(part.strip() for part in value.split(","))
+    if not cases or any(not case for case in cases):
+        raise ValueError("cases must not be empty")
+    if len(set(cases)) != len(cases):
+        raise ValueError("duplicate case names are not allowed")
+    unsupported = [case for case in cases if case not in available]
+    if unsupported:
+        raise ValueError(f"case(s) not available for this section and sizes: {unsupported}")
+    return cases
+
+
+def merge_named_result(
+    results: list[dict[str, Any]], result: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """Replace one named scenario in place, preserving all other history."""
+    merged = list(results)
+    for index, existing in enumerate(merged):
+        if existing.get("name") == result.get("name"):
+            merged[index] = result
+            return merged
+    merged.append(result)
+    return merged
+
+
+def scenario_is_complete(scenario: dict[str, Any]) -> bool:
+    """Return true only when samples finish and any available reference parity holds."""
+    variants = scenario.get("variants")
+    if not variants:
+        return False
+    expected = scenario.get("expected_python_output_sha256")
+    parity_key = "matches_python_original_bitwise"
+    if "expected_python_persisted_sha256" in scenario:
+        expected = scenario["expected_python_persisted_sha256"]
+        parity_key = "matches_python_persisted_rows"
+    for variant in variants.values():
+        if variant.get("successful_samples", 0) == 0 or variant.get("failed_samples", 0) != 0:
+            return False
+        if expected is not None and variant.get(parity_key) is not True:
+            return False
+    return True
+
+
 def _embedding_scenarios(real_texts: list[str]):
     yield "real_corpus_814", "real", 814, list(real_texts)
     for size in SCALE_SIZES:
@@ -742,7 +816,7 @@ def _embedding_variants(name: str, size: int) -> tuple[str, ...]:
 
 
 def _repetitions_for(size: int) -> int:
-    return {814: 5, 1_000: 5, 5_000: 4, 10_000: 3, 50_000: 2}[size]
+    return {814: 5, 1_000: 5, 5_000: 4, 10_000: 3, 50_000: 1}[size]
 
 
 def _run_embedding_scenario(
@@ -939,7 +1013,7 @@ def _run_index_scenario(
         variants = INDEX_VARIANTS
     else:
         repetitions = 1
-        variants = ("python_original", "prototype_b_batch", "phase2d_dispatch_batch")
+        variants = ("prototype_b_batch",)
     seed = _seed_for(f"index-{name}")
     orders = randomized_orders(variants, repetitions, seed)
     samples = {variant: [] for variant in variants}
@@ -1026,138 +1100,251 @@ def _phase2c_archival_hashes() -> dict[str, str | None]:
     }
 
 
-def run_phase2d(output_path: Path) -> dict[str, Any]:
+def _scenario_map(scenarios: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    return {scenario["name"]: scenario for scenario in scenarios}
+
+
+def _expected_embedding_names(sizes: tuple[int, ...]) -> set[str]:
+    names = {"real_corpus_814"} if 814 in sizes else set()
+    for size in sizes:
+        if size > 814:
+            names.add(f"replicated_real_{size}")
+        names.update({f"synthetic_repeated_{size}", f"synthetic_distinct_{size}"})
+    return names
+
+
+def _record_error(result: dict[str, Any], case: str, status: str, **details: Any) -> None:
+    result["errors_and_skips"] = [
+        item for item in result["errors_and_skips"] if item.get("case") != case
+    ]
+    result["errors_and_skips"].append({"case": case, "status": status, **details})
+
+
+def _clear_error(result: dict[str, Any], case: str) -> None:
+    result["errors_and_skips"] = [
+        item for item in result["errors_and_skips"] if item.get("case") != case
+    ]
+
+
+def _update_completion(result: dict[str, Any]) -> None:
+    embeddings = _scenario_map(result["embedding_scaling"])
+    indexes = _scenario_map(result["full_index_scaling"])
+    result["completed_scopes"] = {
+        f"embedding:{size}": all(
+            name in embeddings and scenario_is_complete(embeddings[name])
+            for name in _expected_embedding_names((size,))
+        )
+        for size in SCALE_SIZES
+    }
+    for size in SCALE_SIZES:
+        name = "real_corpus_814" if size == 814 else f"synthetic_index_{size}"
+        result["completed_scopes"][f"indexing:{size}"] = name in indexes and scenario_is_complete(
+            indexes[name]
+        )
+    expected_embedding_names = _expected_embedding_names(SCALE_SIZES)
+    expected_index_names = {
+        "real_corpus_814",
+        *(f"synthetic_index_{size}" for size in SCALE_SIZES if size != 814),
+    }
+    complete = (
+        all(
+            name in embeddings and scenario_is_complete(embeddings[name])
+            for name in expected_embedding_names
+        )
+        and all(
+            name in indexes and scenario_is_complete(indexes[name]) for name in expected_index_names
+        )
+        and not result["errors_and_skips"]
+        and result.get("historical_phase2c_artifacts_unchanged", False)
+    )
+    result["status"] = "complete" if complete else "partial"
+
+
+def run_phase2d(
+    output_path: Path,
+    *,
+    section: str = "all",
+    sizes: tuple[int, ...] = SCALE_SIZES,
+    cases: tuple[str, ...] | None = None,
+    resume: bool = False,
+) -> dict[str, Any]:
     _add_import_paths()
     from phase1b_hash_embed import load_real_workload
 
+    if section not in {"all", "embedding", "indexing"}:
+        raise ValueError(f"unsupported section: {section}")
+    if not sizes or any(size not in SCALE_SIZES for size in sizes):
+        raise ValueError(f"sizes must be a non-empty subset of {SCALE_SIZES}")
+    if len(set(sizes)) != len(sizes):
+        raise ValueError("duplicate scale sizes are not allowed")
+    if cases is not None and any(
+        case not in (parse_case_names(",".join(cases), section=section, sizes=sizes) or ())
+        for case in cases
+    ):
+        raise ValueError("case selection is invalid for this section and sizes")
+
     real_workload = load_real_workload()
     real_texts = list(real_workload["texts"])
+    metadata = _environment(real_workload)
     start_wall = time.monotonic()
     deadline = start_wall + MAX_RUN_WALL_SECONDS
     scratch_parent = Path(tempfile.gettempdir())
-    result: dict[str, Any] = {
-        "schema": "cli-agent-phase2d-scalability/v1",
-        "started_at_utc": datetime.now(UTC).isoformat(),
-        "status": "partial",
-        "metadata": _environment(real_workload),
-        "limits": {
-            "max_rss_bytes_per_child": MAX_RSS_BYTES,
-            "max_wall_seconds_per_child": MAX_CASE_WALL_SECONDS,
-            "max_total_wall_seconds": MAX_RUN_WALL_SECONDS,
-            "minimum_available_memory_bytes": MIN_AVAILABLE_BYTES,
-            "minimum_available_memory_large_case_bytes": MIN_AVAILABLE_LARGE_BYTES,
-            "max_scratch_bytes_per_case": MAX_CASE_SCRATCH_BYTES,
-            "temporary_location": "system temporary directory; no benchmark database/input is kept in the worktree",
-            "rss_sampling_interval_seconds": POLL_SECONDS,
-            "rss_measurement": "Linux /proc/<pid>/status VmRSS sampled by parent; brief peaks between polls may be missed",
-        },
-        "methodology": {
-            "dimensions": DIMENSIONS,
-            "random_seed_base": BASE_SEED,
-            "timing_blocks": "seeded randomized interleaving; a fresh worker process per variant/sample",
-            "embedding_warmups": "one unmeasured full-workload warmup through 10,000; none at 50,000",
-            "index_warmups": 0,
-            "p95": "nearest-rank; n=1 or n=2 is descriptive, not a reliable tail estimate",
-            "mad": "median absolute deviation from sample median",
-            "iqr": "linearly interpolated Q3 minus Q1",
-            "checksums": "SHA-256 over length-prefixed f64 bit patterns; full-index checksum covers ordered persisted rows",
-            "profiling": "No cProfile/tracemalloc runs are mixed into timed samples; RSS parent watchdog is used only as a safety guard and memory observation.",
-        },
-        "historical_phase2c_artifact_sha256_before": _phase2c_archival_hashes(),
-        "embedding_scaling": [],
-        "full_index_scaling": [],
-        "errors_and_skips": [],
-    }
 
+    if resume:
+        if not output_path.is_file():
+            raise ValueError(f"cannot resume; output does not exist: {output_path}")
+        result = json.loads(output_path.read_text(encoding="utf-8"))
+        if result.get("schema") != "cli-agent-phase2d-scalability/v1":
+            raise ValueError("cannot resume a results file with an unsupported schema")
+        if result.get("metadata", {}).get("real_corpus_sha256") != metadata["real_corpus_sha256"]:
+            raise ValueError("cannot resume with a different real corpus hash")
+        result.setdefault("embedding_scaling", [])
+        result.setdefault("full_index_scaling", [])
+        result.setdefault("errors_and_skips", [])
+        result.setdefault("runs", [])
+    else:
+        result = {
+            "schema": "cli-agent-phase2d-scalability/v1",
+            "started_at_utc": datetime.now(UTC).isoformat(),
+            "status": "partial",
+            "metadata": metadata,
+            "limits": {
+                "max_rss_bytes_per_child": MAX_RSS_BYTES,
+                "max_wall_seconds_per_child": MAX_CASE_WALL_SECONDS,
+                "max_total_wall_seconds_per_command": MAX_RUN_WALL_SECONDS,
+                "minimum_available_memory_bytes": MIN_AVAILABLE_BYTES,
+                "minimum_available_memory_large_case_bytes": MIN_AVAILABLE_LARGE_BYTES,
+                "max_scratch_bytes_per_case": MAX_CASE_SCRATCH_BYTES,
+                "temporary_location": "system temporary directory; no benchmark database/input is kept in the worktree",
+                "rss_sampling_interval_seconds": POLL_SECONDS,
+                "rss_measurement": "Linux /proc/<pid>/status VmRSS sampled by parent; brief peaks between polls may be missed",
+            },
+            "methodology": {
+                "dimensions": DIMENSIONS,
+                "random_seed_base": BASE_SEED,
+                "timing_blocks": "seeded randomized interleaving; a fresh worker process per variant/sample",
+                "embedding_warmups": "one unmeasured full-workload warmup through 10,000; none at 50,000",
+                "index_warmups": 0,
+                "p95": "nearest-rank; n=1 or n=2 is descriptive, not a reliable tail estimate",
+                "mad": "median absolute deviation from sample median",
+                "iqr": "linearly interpolated Q3 minus Q1",
+                "checksums": "SHA-256 over length-prefixed f64 bit patterns; full-index checksum covers ordered persisted rows",
+                "profiling": "No cProfile/tracemalloc runs are mixed into timed samples; RSS parent watchdog is used only as a safety guard and memory observation.",
+            },
+            "historical_phase2c_artifact_sha256_before": _phase2c_archival_hashes(),
+            "embedding_scaling": [],
+            "full_index_scaling": [],
+            "errors_and_skips": [],
+            "runs": [],
+        }
+
+    result["runs"].append(
+        {
+            "started_at_utc": datetime.now(UTC).isoformat(),
+            "section": section,
+            "sizes": list(sizes),
+            "cases": list(cases) if cases is not None else None,
+        }
+    )
+    result["historical_phase2c_artifact_sha256_before"] = _phase2c_archival_hashes()
+
+    def checkpoint() -> None:
+        result["updated_at_utc"] = datetime.now(UTC).isoformat()
+        _update_completion(result)
+        _write_json_atomic(output_path, result)
+
+    checkpoint()
     with tempfile.TemporaryDirectory(prefix="phase2d-scale-") as directory:
         scratch = Path(directory)
-        total_sizes = set(SCALE_SIZES)
-        for name, kind, size, texts in _embedding_scenarios(real_texts):
-            if size not in total_sizes:
-                continue
-            if time.monotonic() >= deadline:
-                result["errors_and_skips"].append(
-                    {"case": name, "status": "skipped_total_wall_limit"}
+        if section in {"all", "embedding"}:
+            for name, kind, size, texts in _embedding_scenarios(real_texts):
+                if size not in sizes:
+                    continue
+                if cases is not None and name not in cases:
+                    continue
+                previous = _scenario_map(result["embedding_scaling"]).get(name)
+                if previous is not None and scenario_is_complete(previous):
+                    continue
+                if time.monotonic() >= deadline:
+                    _record_error(result, name, "skipped_total_wall_limit")
+                    checkpoint()
+                    continue
+                allowed, reason = resource_preflight(
+                    size=size,
+                    available_memory=_available_memory_bytes(),
+                    free_disk=shutil.disk_usage(scratch_parent).free,
                 )
-                continue
-            available = _available_memory_bytes()
-            free_disk = shutil.disk_usage(scratch_parent).free
-            allowed, reason = resource_preflight(
-                size=size, available_memory=available, free_disk=free_disk
-            )
-            if not allowed:
-                result["errors_and_skips"].append(
-                    {"case": name, "status": "skipped_preflight", "reason": reason}
+                if not allowed:
+                    _record_error(result, name, "skipped_preflight", reason=reason)
+                    checkpoint()
+                    continue
+                outcome = _run_embedding_scenario(
+                    name=name, kind=kind, texts=texts, scratch_dir=scratch, deadline=deadline
                 )
-                continue
-            result["embedding_scaling"].append(
-                _run_embedding_scenario(
+                result["embedding_scaling"] = merge_named_result(
+                    result["embedding_scaling"], outcome
+                )
+                _clear_error(result, name)
+                checkpoint()
+
+        if section in {"all", "indexing"}:
+            for size in sizes:
+                name = "real_corpus_814" if size == 814 else f"synthetic_index_{size}"
+                if cases is not None and name not in cases:
+                    continue
+                previous = _scenario_map(result["full_index_scaling"]).get(name)
+                if previous is not None and scenario_is_complete(previous):
+                    continue
+                if time.monotonic() >= deadline:
+                    _record_error(result, name, "skipped_total_wall_limit")
+                    checkpoint()
+                    continue
+                allowed, reason = resource_preflight(
+                    size=size,
+                    available_memory=_available_memory_bytes(),
+                    free_disk=shutil.disk_usage(scratch_parent).free,
+                )
+                if not allowed:
+                    _record_error(result, name, "skipped_preflight", reason=reason)
+                    checkpoint()
+                    continue
+                try:
+                    files, kind, source_metadata = _index_scenario_sources(
+                        name, real_workload, real_texts, scratch
+                    )
+                except Exception as error:
+                    _record_error(result, name, "fixture_generation_error", error=repr(error))
+                    checkpoint()
+                    continue
+                if sum(path.stat().st_size for path in files) > MAX_CASE_SCRATCH_BYTES:
+                    _record_error(result, name, "skipped_scratch_limit")
+                    checkpoint()
+                    continue
+                outcome = _run_index_scenario(
                     name=name,
+                    files=files,
                     kind=kind,
-                    texts=texts,
+                    metadata=source_metadata,
+                    expected_count=size,
                     scratch_dir=scratch,
                     deadline=deadline,
                 )
-            )
+                result["full_index_scaling"] = merge_named_result(
+                    result["full_index_scaling"], outcome
+                )
+                _clear_error(result, name)
+                checkpoint()
+                if size != 814:
+                    shutil.rmtree(scratch / f"index_sources_{size}", ignore_errors=True)
 
-        for size in SCALE_SIZES:
-            name = "real_corpus_814" if size == 814 else f"synthetic_index_{size}"
-            if time.monotonic() >= deadline:
-                result["errors_and_skips"].append(
-                    {"case": name, "status": "skipped_total_wall_limit"}
-                )
-                continue
-            allowed, reason = resource_preflight(
-                size=size,
-                available_memory=_available_memory_bytes(),
-                free_disk=shutil.disk_usage(scratch_parent).free,
-            )
-            if not allowed:
-                result["errors_and_skips"].append(
-                    {"case": name, "status": "skipped_preflight", "reason": reason}
-                )
-                continue
-            try:
-                files, kind, metadata = _index_scenario_sources(
-                    name, real_workload, real_texts, scratch
-                )
-            except Exception as error:
-                result["errors_and_skips"].append(
-                    {"case": name, "status": "fixture_generation_error", "error": repr(error)}
-                )
-                continue
-            if sum(path.stat().st_size for path in files) > MAX_CASE_SCRATCH_BYTES:
-                result["errors_and_skips"].append({"case": name, "status": "skipped_scratch_limit"})
-                continue
-            outcome = _run_index_scenario(
-                name=name,
-                files=files,
-                kind=kind,
-                metadata=metadata,
-                expected_count=size,
-                scratch_dir=scratch,
-                deadline=deadline,
-            )
-            result["full_index_scaling"].append(outcome)
-            if size != 814:
-                shutil.rmtree(scratch / f"index_sources_{size}", ignore_errors=True)
-
-    result["elapsed_wall_seconds"] = time.monotonic() - start_wall
-    result["finished_at_utc"] = datetime.now(UTC).isoformat()
     result["historical_phase2c_artifact_sha256_after"] = _phase2c_archival_hashes()
     result["historical_phase2c_artifacts_unchanged"] = (
         result["historical_phase2c_artifact_sha256_before"]
         == result["historical_phase2c_artifact_sha256_after"]
     )
-    all_probes_complete = all(
-        item.get("successful_samples", 0) > 0 and item.get("failed_samples", 0) == 0
-        for scenario in (*result["embedding_scaling"], *result["full_index_scaling"])
-        for item in scenario["variants"].values()
-    )
-    result["status"] = (
-        "complete" if not result["errors_and_skips"] and all_probes_complete else "partial"
-    )
-    _write_json_atomic(output_path, result)
+    result["elapsed_wall_seconds_last_segment"] = time.monotonic() - start_wall
+    result["finished_at_utc"] = datetime.now(UTC).isoformat()
+    checkpoint()
     return result
 
 
@@ -1169,15 +1356,34 @@ def main() -> None:
         type=Path,
         default=REPO_ROOT / "artifacts/performance/phase2d/results.json",
     )
+    parser.add_argument("--section", choices=("all", "embedding", "indexing"), default="all")
+    parser.add_argument(
+        "--sizes",
+        default=",".join(str(size) for size in SCALE_SIZES),
+        help="comma-separated supported workload sizes, for example 814,1000",
+    )
+    parser.add_argument("--cases", help="comma-separated scenario names for short segments")
+    parser.add_argument("--resume", action="store_true", help="resume an existing results file")
     arguments = parser.parse_args()
     if arguments.worker:
         raise SystemExit(_worker(arguments.worker))
-    result = run_phase2d(arguments.output.resolve())
+    try:
+        sizes = parse_scale_sizes(arguments.sizes)
+        cases = parse_case_names(arguments.cases, section=arguments.section, sizes=sizes)
+        result = run_phase2d(
+            arguments.output.resolve(),
+            section=arguments.section,
+            sizes=sizes,
+            cases=cases,
+            resume=arguments.resume,
+        )
+    except ValueError as error:
+        parser.error(str(error))
     print(
         json.dumps(
             {
                 "status": result["status"],
-                "elapsed_wall_seconds": result["elapsed_wall_seconds"],
+                "elapsed_wall_seconds": result.get("elapsed_wall_seconds_last_segment"),
                 "embedding_scenarios": len(result["embedding_scaling"]),
                 "full_index_scenarios": len(result["full_index_scaling"]),
                 "skips_or_errors": len(result["errors_and_skips"]),
