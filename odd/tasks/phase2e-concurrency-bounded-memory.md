@@ -150,10 +150,10 @@ User requirements:
 Acceptance: Preserve A/B and historical output; final report answers all nine questions; no integration, search/storage changes, or internal kernel parallelism.
 
 ## Tasks
-- T1 — S1; route: inline; status: complete; evidence: recovered pinned Nix devShell without installs/updates; fresh release extensions and hashes recorded; differential tests passed.
-- T2 — S2–S4, S8; route: inline; status: complete; evidence: E0–E5 bindings and heartbeat/GIL probes; exact output checks; 140 focused/regression tests passed; commit: pending.
-- T3 — S5–S7, S8; route: inline; status: in progress after independent verification; evidence: initial 8–512 microlot sweep and aggregate RSS guard; ordered-result window correction and bounded saturation rerun pending closure; commit: pending.
-- T4 — S9; route: inline; status: in progress after independent verification; evidence: initial four artifacts complete; correcting the report's multi-worker retention claim and preserving separate pre/post-fix results; commit: pending.
+- T1 — S1; route: inline; status: complete; evidence: recovered pinned Nix devShell without installs/updates; fresh release extensions and hashes recorded; differential tests passed; commit: `3359a61d34053e763f1c660d869907dbfa84b4e8`.
+- T2 — S2–S4, S8; route: inline; status: complete; evidence: E0–E5 bindings, heartbeat/GIL probes, exact output checks, and pre-correction 140-test suite; commits: `3359a61d34053e763f1c660d869907dbfa84b4e8`, `b3a2aa88a28a2d5661b2f245a98ffeb92462f6e6`.
+- T3 — S5–S7, S8; route: inline; status: complete after bounded correction; evidence: 8–512 microlot sweep, aggregate RSS guard, atomic checkpoints, corrected in-flight/reorder window, 25 Phase 2E tests, targeted independent recheck, and 18/18 post-fix saturation cases; commits: `3359a61d34053e763f1c660d869907dbfa84b4e8`, `b3a2aa88a28a2d5661b2f245a98ffeb92462f6e6`.
+- T4 — S9; route: inline; status: complete; evidence: four requested artifacts, preserved pre-fix results, post-fix saturation supplement, verifier findings and limitations documented; commits: `3359a61d34053e763f1c660d869907dbfa84b4e8`, `b3a2aa88a28a2d5661b2f245a98ffeb92462f6e6`.
 
 ## Log
 
@@ -348,6 +348,7 @@ Detente al finalizar la Fase 2E y espera mi aprobación antes de integrar Rust o
 ### L2 — Environment and experimental implementation
 
 The ordinary shell did not expose `rustc`; the existing pinned Nix devShell did. Reused it without installing or updating tools. Built fresh release extensions against the project CPython 3.12.15 and kept Cargo targets under `/tmp`. `PyO3 0.30.1` uses `Python::detach`; owned Rust strings cross the detached closure. E0–E5 share the same Python reference/Rust B algorithm and differ only in dispatch/GIL behavior.
+The requested concurrency concepts were explained to the user before experiment implementation; `artifacts/performance/phase2e/learning.md` retains the educational model with production call-site references.
 
 ### L3 — Measurement limits and observed behavior
 
@@ -362,3 +363,9 @@ Focused Python tests (140 passed), Ruff check/format, Rust workspace tests (13 p
 Independent verification found that a bounded input queue alone did not bound the `pending` map: with two/four consumers and a delayed first batch, later consumers could drain the queue and retain out-of-order vectors. A parent spot-check confirmed the code path at the result insertion/drain loop. The initial regression test reproduced 32 pending batches for 32 one-item jobs. Add a sliding semaphore window sized to queue capacity plus consumer count, held until ordered consumption and optional persistence finish; recheck the affected behavior, replace the erroneous “at most one result batch” claim, and keep the original Phase2E measurements intact with explicit pre-fix provenance.
 
 The independent verifier also observed that candidate-archive test collection needs the pre-existing untracked `scripts/performance/` reference helpers, and that the archived commit's corpus had 813 chunks while the dirty working tree measured 814. Both are pre-existing workspace inputs, not Phase2E source regressions; helpers were copied to verifier scratch only. Risk: item 4 (worker scheduling, backpressure, and async/native cancellation cross concurrency boundaries).
+
+### L6 — Corrected bounded window and independent recheck
+
+Commit `b3a2aa88a28a2d5661b2f245a98ffeb92462f6e6` adds the semaphore window and delayed-first-batch regression. The corrected runner caps unconsumed queued/running/reordered work at `queue_capacity + consumer_count`, releasing permits only after ordered consumption and optional disposable persistence. A deterministic 32-input probe observed a maximum of 4 pending/unconsumed batches for a 4-batch window and retained exact output bits. A separate post-fix 1k saturation run completed 18/18 cases with 36/36 exact output checks; pending results peaked at 8 within a 12-batch window. Independent scratch recheck passed S5 and S9; the targeted regression passed once, and all unchanged pre-fix artifacts remain available with provenance. Other specs were not rechecked in that bounded recheck; pre-correction suites and Phase2E-focused post-correction tests are recorded above.
+
+Risk: item 4 (worker scheduling, backpressure, and async/native cancellation cross concurrency boundaries). Receipt-driven review mode was off by clone-local choice; no native review was started or bypassed.
