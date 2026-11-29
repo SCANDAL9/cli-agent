@@ -312,6 +312,17 @@ def _result_digest(value: Any) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
+def run_optional_command(*command: str) -> str | None:
+    """Return successful command output, or None when optional tooling is absent."""
+    try:
+        result = subprocess.run(
+            list(command), cwd=REPO_ROOT, capture_output=True, text=True, check=False
+        )
+    except OSError:
+        return None
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
 def _vector_bits_digest(vectors: list[list[float]]) -> str:
     digest = hashlib.sha256()
     for vector in vectors:
@@ -661,7 +672,7 @@ def _environment(real_workload: dict[str, Any]) -> dict[str, Any]:
         check=False,
     )
     lock_path = EXPERIMENT_ROOT / "Cargo.lock"
-    rustc = subprocess.run(["rustc", "--version"], capture_output=True, text=True, check=False)
+    rustc_version = run_optional_command("rustc", "--version")
     return {
         "commit": git_commit.stdout.strip() if git_commit.returncode == 0 else None,
         "branch": subprocess.run(
@@ -682,7 +693,8 @@ def _environment(real_workload: dict[str, Any]) -> dict[str, Any]:
             "executable_basename": Path(sys.executable).name,
             "unicode_database": unicodedata.unidata_version,
         },
-        "rustc": rustc.stdout.strip() if rustc.returncode == 0 else None,
+        "rustc": rustc_version,
+        "rust_toolchain_in_current_shell": "available" if rustc_version else "unavailable",
         "cargo_lock_sha256": hashlib.sha256(lock_path.read_bytes()).hexdigest()
         if lock_path.exists()
         else None,
