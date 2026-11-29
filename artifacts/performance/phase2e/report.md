@@ -1,0 +1,149 @@
+# Phase 2E: Concurrency, Responsiveness, and Bounded Memory
+
+**Decision:** keep Python as the production implementation. Prototype B remains an isolated candidate; when responsiveness matters, the evidence favors running its synchronous native call in a bounded worker and releasing the GIL, while consuming bounded microlots. This is not authorization to integrate it.
+
+## Executive findings
+
+- Releasing the GIL does **not** make a synchronous call asynchronous. E3 still blocks the event-loop thread; E5 moved the call to a worker and was substantially more responsive.
+- Rust reduced embedding time, but worker dispatch added overhead on the 814-chunk input. A worker is justified by responsiveness, not automatically by throughput.
+- A 256-item E5 microlot was the best measured balance in the 5k replicated-real workload: about 7.5% slower than one full batch, with about 32.5% lower worker RSS. This is exploratory evidence (two timed repetitions), not a universal optimum.
+- Cancellation of a coroutine did not terminate work already executing in a worker. The worker stopped cooperatively at a batch boundary, after completing residual work.
+- The harness bounded queued work and output retention, but still loaded and retained the entire input text list. It therefore does not prove fully streaming source ingestion or a 50k bounded-memory result.
+- SQLite/FTS5 persistence in the disposable index simulation remained synchronous on the event-loop thread. It is a separate responsiveness bottleneck and was not changed.
+
+## Scope and reproducibility
+
+All changes and measurements are experimental under `experiments/rust_embeddings/`; SQLite/FTS5 data lives in temporary directories. Production Python, its package metadata, persistent storage, and the search/ranking implementation were not changed by Phase 2E. Existing unrelated dirty worktree changes were preserved.
+
+The ordinary shell lacks `rustc` because this repository's reproducible Rust toolchain is exposed by the existing Nix dev shell, not by the interactive shell's `PATH`. The already-pinned shell was recovered; no tool installation, update, lockfile regeneration, or global configuration change was performed. Build with:
+
+```sh
+nix develop ./experiments/rust_embeddings
+```
+
+The fresh release extensions were built with the project CPython 3.12.15 and imported from `.venv`, using an external temporary Cargo target directory. Exact versions, command records, hashes, and paths are in `results.json` under `metadata`. The corpus contains 814 chunks from 44 files and has SHA-256 `f67585e0f39ac34fcd7d7e991360b497bdc3f2f1769a18e23b5998c69954f1cc`.
+
+Environment: NixOS 26.11; x86_64 Linux 6.18.57/glibc 2.44; six logical CPUs (13th Gen Intel Core i3-1305U); 7.5 GiB RAM; CPython 3.12.15 / Unicode 15.0.0; PyO3 0.30.1. The host load averages were 6.13, 7.89, and 8.07 during the recorded run, so CPU contention and run-to-run drift are material caveats.
+
+### Safety limits
+
+| Guard | Limit |
+|---|---:|
+| Minimum `MemAvailable` before starting a case | 512 MiB |
+| Per-worker and aggregate harness/worker RSS ceiling | 384 MiB |
+| Per-case wall limit | 600 s |
+| Per-invocation wall limit | 1,800 s |
+| Per-case scratch ceiling | 512 MiB |
+| RSS sampling interval | 50 ms |
+
+Cases stopped by guards were not retried with higher limits. Atomic checkpoints support resumption. Three wrapper invocations ended with exit 143 / SIGTERM, with cause unknown; their checkpoints were resumed successfully. A separate first attempt stopped at the memory-availability guard and later succeeded under the same limits. The final JSON records both facts. One invalid initial trace file is retained at `results.invalid-trace-truncation.json` for audit, marked excluded from the baseline; it is not a result used for conclusions.
+
+## Method
+
+Six variants used the same Python reference algorithm or the same Prototype B Rust core and inputs:
+
+| Variant | Execution path |
+|---|---|
+| E0 | Python synchronously in the event-loop thread |
+| E1 | Python in a worker |
+| E2 | Rust synchronously with the GIL held |
+| E3 | Rust synchronously with the GIL released via PyO3 `Python::detach` |
+| E4 | Rust in a worker with the GIL held during the native call |
+| E5 | Rust in a worker with the GIL released during the native call |
+
+The Rust variants share one algorithm and differ only in dispatch/GIL behavior. No Rayon, Tokio, inner-kernel parallelism, explicit SIMD, or unsafe code was introduced. Each completed output stream is checked against a Python-reference bit checksum and ordering. Disposable SQLite/FTS5 index simulation is clearly distinguished from isolated embedding measurements.
+
+Timed performance, GIL profiling, and allocation profiling are separate modes. GIL counters and `tracemalloc` perturb execution and are not reported as throughput benchmarks. RSS sampling can miss short peaks. The results contain seeded case order, per-run metadata, medians, p95, MAD, IQR, CPU, RSS, and checksums where applicable.
+
+## Results
+
+### Full-batch embeddings: real 814-chunk corpus
+
+Three repetitions per variant, no index simulation. P95 is nearest-rank over a small sample and should be read descriptively.
+
+| Variant | Median wall | p95 wall | Median CPU | Throughput | Aggregate RSS peak |
+|---|---:|---:|---:|---:|---:|
+| E0 Python synchronous | 743.63 ms | 797.41 ms | 727.96 ms | 1,095 chunks/s | 103.3 MiB |
+| E1 Python worker | 703.79 ms | 819.17 ms | 676.77 ms | 1,157 chunks/s | 103.6 MiB |
+| E2 Rust synchronous, GIL held | 304.43 ms | 306.72 ms | 280.62 ms | 2,674 chunks/s | 100.6 MiB |
+| E3 Rust synchronous, GIL released | 312.06 ms | 358.86 ms | 267.48 ms | 2,609 chunks/s | 101.6 MiB |
+| E4 Rust worker, GIL held | 333.97 ms | 369.97 ms | 328.63 ms | 2,437 chunks/s | 102.9 MiB |
+| E5 Rust worker, GIL released | 358.50 ms | 369.19 ms | 335.06 ms | 2,271 chunks/s | 102.0 MiB |
+
+The worker variants were slower on this small, whole-corpus call. That is the dispatch/queue cost showing through when parallelism is absent and the call is already short. GIL release is not itself a throughput optimization: E3 did not beat E2 here.
+
+For the 5k replicated-real corpus, only two timed repetitions were collected: E0 4.460 s, E1 4.329 s, E2 2.010 s, E3 2.055 s, E4 1.941 s, and E5 1.912 s median wall time. This workload is a replication of real chunks, not a 5k-file real corpus. Ten-thousand input runs had one sample per variant; they are single observations, not a stable percentile estimate. No 50k full-batch run was performed.
+
+### Event-loop responsiveness and GIL availability
+
+The event-loop heartbeat ran during a disposable 814-item indexing simulation. There was one responsiveness run per variant; values are maxima/observed distributions, not reliable population p95s.
+
+| Variant | Heartbeat delay median | p95 | Max observed | Python counter progress |
+|---|---:|---:|---:|---:|
+| E0 | 289.19 ms | 469.06 ms | 469.06 ms | 12.77 M ticks |
+| E1 | 8.92 ms | 91.06 ms | 199.80 ms | 12.38 M ticks |
+| E2 | 186.37 ms | 245.24 ms | 245.24 ms | 8.59 M ticks |
+| E3 | 189.03 ms | 346.76 ms | 346.76 ms | 10.38 M ticks |
+| E4 | 21.05 ms | 116.53 ms | 195.84 ms | 10.72 M ticks |
+| E5 | 11.44 ms | 123.51 ms | 156.19 ms | 11.62 M ticks |
+
+E3 released the GIL but ran synchronously on the event-loop thread: the loop remained blocked during the Rust call. E1/E4/E5 moved embedding off that thread and markedly reduced median heartbeat delay. Long tails remained because the experimental persistence/index path still performs synchronous SQLite/FTS5 work on the event-loop thread.
+
+A separate compute-only busy-Python-thread probe (three repetitions) showed more Python counter progress when Rust detached from the GIL: E2 about 1.72 M ticks/s versus E3 about 2.34 M; E4 about 1.96 M versus E5 about 2.91 M. This is instrumented evidence of GIL availability, not a clean speed measurement. It does not prove the event loop can run when its own thread is synchronously blocked.
+
+### Bounded work and microlots
+
+On the 5k replicated-real workload, E5 timed results (two repetitions) illustrate the tradeoff:
+
+| E5 batch | Median wall | Worker RSS peak | Throughput |
+|---:|---:|---:|---:|
+| Whole batch | 1.912 s | 59.87 MiB | 2,621 chunks/s |
+| 32 | 2.213 s | 38.41 MiB | 2,262 chunks/s |
+| 128 | 2.170 s | 40.55 MiB | 2,304 chunks/s |
+| 256 | 2.055 s | 40.39 MiB | 2,439 chunks/s |
+| 512 | 2.209 s | 41.52 MiB | 2,287 chunks/s |
+
+Batch 256 was about 7.5% slower than a full batch and used about 32.5% less worker RSS in this timed comparison. E2's best observed setting was batch 128 (about 1.552 s and 3,223 chunks/s versus 2.010 s full-batch), but E2 still blocks the event-loop thread. This is why throughput-only selection is insufficient.
+
+Separate memory-instrumented runs found lower Python allocation peaks when output was consumed per microlot. For E5/5k, `tracemalloc` peak was about 10.99 MiB for a full batch, 1.13 MiB for batch 32, 1.40 MiB for 128, and 2.95 MiB for 512. RSS includes the process, native memory, threads, and retained input strings; `tracemalloc` does not measure native allocations. Memory-mode wall times are not comparable to timed runs.
+
+The source text list is still fully materialized and retained by the harness and parent. The bounded pipeline limits queued jobs and retains at most one result batch while checksumming/consuming, but this is **bounded output/queue memory**, not end-to-end streaming from source. A follow-up must stream source ingestion before claiming fully bounded memory.
+
+### Saturation and cancellation
+
+Saturation probes used one worker first, then two and four, with queue capacities 2/4/8 and a 1k replicated workload. Two repetitions are too few for a robust p95. More workers did not consistently help query latency or throughput: for example, E5 query median latency was 13.95 ms at one worker, 19.22 ms at two, and 28.06 ms at four; bulk throughput peaked at two workers, then fell at four. E1/E4 also showed contention and variable latency. Queue depth stayed within its configured bound. More workers increase scheduling, GIL contention, memory, and CPU contention; they are not a generic default.
+
+Cancellation outcomes separate coroutine cancellation from actual worker completion:
+
+| Path | Coroutine/event-loop cancellation response | Worker actually stopped | Residual work |
+|---|---:|---:|---:|
+| E0/E2/E3 synchronous | about 169–265 ms scheduling lag | not applicable; loop waited for call | 0 |
+| E1 worker | 5.74 ms scheduling lag; 5.21 ms acknowledgement | 95.89 ms | one residual 64-item batch |
+| E4 worker | 5.81 ms lag; 0.161 ms acknowledgement | 111.27 ms | one residual 64-item batch |
+| E5 worker | 5.52 ms lag; 0.152 ms acknowledgement | 120.68 ms | one residual 64-item batch |
+
+Cancelling an `asyncio` task does not forcibly stop a thread or a native function already running in it. The tested design stops cooperatively at a microlot boundary and waits for worker shutdown; no unsafe thread termination is used. Exact output checks passed after cancellation and on subsequent recovery runs.
+
+## Correctness and verification
+
+- The final matrix contains 510 distinct successful case keys, 510 successful unique cases, and no unmatched planned cases. One memory-guarded attempt succeeded on a later same-limit retry.
+- Exact checks passed for 486 embedding-mode outputs, 12 persisted disposable SQLite vector sets, 18 saturation bulk/query outputs, and 6 cancellation-completed outputs.
+- Differential and regression tests: 140 passed across the Phase 2B/2C/2D/2E experimental suites plus relevant production search tests. An initial verification command referenced a nonexistent aggregate filename and therefore ran no tests; it was corrected to the repository's actual test files, and the complete command passed.
+- Fresh release workspace validation: `cargo test --locked --offline --workspace` (13 Rust tests), `cargo fmt --all -- --check`, `cargo clippy --locked --offline --workspace --all-targets -- -D warnings`, and release build passed. Ruff check/format passed.
+- These finite tests establish evidence for the tested inputs and schedules only. They do not prove universal race freedom or every possible cancellation/interleaving behavior.
+
+## Answers and next steps
+
+1. **Does releasing the GIL improve responsiveness?** It improves progress of other Python threads during native computation. It does not unblock a synchronous event-loop thread; E3 heartbeat delay remained about 189 ms median.
+2. **Must computation move to a worker?** For event-loop responsiveness during CPU-heavy work, yes: offload the synchronous operation. Releasing the GIL remains useful so other Python threads progress while the worker is computing.
+3. **When are workers counterproductive?** Small/short calls, high dispatch overhead, saturated CPUs, excessive queue depth, and extra workers competing for CPU/GIL. E5 was slower than E2 on the 814-input isolated batch.
+4. **Best batch size?** The measured compromise was around 256 for E5 on replicated 5k: lower RSS than full batch with modest throughput loss. Treat 128–256 as a candidate range, not a selected universal value.
+5. **What happens under saturation?** Bounded queues constrain pending work, but wait time and small-query tail latency grow; 2/4 workers did not consistently improve service.
+6. **Can tasks be cancelled effectively?** The coroutine responds quickly when work is in a worker, but a running worker call is not killed. Cancellation is cooperative at batch boundaries; one residual batch remained.
+7. **Can large loads use bounded memory?** Output and queued work can be bounded by microlots. Source strings are still retained in full, so end-to-end bounded-memory streaming remains unproven.
+8. **Which architecture should continue?** Keep Python in production. Continue isolated Prototype B via one bounded worker, GIL-detached native calls, and a measured microlot candidate (128–256); retain Python fallback and reference behavior.
+9. **What remains?** Production indexing has other sync/blocking work; SQLite/JSON/search were not redesigned. Larger-scale streaming needs source ingestion limits, cancellation must be integrated with actual application lifecycles, and concurrency evidence is finite and host-contended.
+
+## Reproduce and inspect
+
+The runner, deterministic seed/order, complete measurements, checkpoints, hashes, failures, and limitations are recorded in [`results.json`](results.json). The implementation is in `experiments/rust_embeddings/bench/phase2e_concurrency.py`; focused tests are `experiments/rust_embeddings/tests/test_phase2e_concurrency.py` and `test_phase2e_native.py`. Use the pinned Nix dev shell and the project `.venv`; do not attribute old extension binaries to new code.

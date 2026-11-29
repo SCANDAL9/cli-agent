@@ -1,0 +1,14 @@
+[build-system]
+requires = ["maturin>=1.15,<2"]
+build-backend = "maturin"
+
+[project]
+name = "phase2e-native"
+version = "0.1.0"
+requires-python = ">=3.12"
+description = "Isolated PyO3 GIL-release experiment for Phase 2E"
+
+[tool.maturin]
+manifest-path = "../crates/python-bindings-concurrency/Cargo.toml"
+bindings = "pyo3"
+module-name = "phase2e_native"
