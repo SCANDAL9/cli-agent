@@ -352,3 +352,17 @@ class TestASTTools:
         monkeypatch.setattr(temp_graph_store, "get_outline", raise_err)
         err_outline_ex = get_symbol_outline(str(py_file))
         assert "error" in err_outline_ex
+
+    def test_parse_polyglot_source_ts_go_rust(self, temp_indexer: CodeGraphIndexer) -> None:
+        ts_code = "export class Service {\n  async run() {\n    return fetch();\n  }\n}\n"
+        res_ts = temp_indexer.parse_polyglot_source(ts_code, "service.ts", "p1", ".ts")
+        assert len(res_ts) >= 1
+        assert res_ts[0][0].symbol_name == "Service"
+
+        go_code = "package main\ntype User struct {}\nfunc (u *User) Get() {}\n"
+        res_go = temp_indexer.parse_polyglot_source(go_code, "user.go", "p1", ".go")
+        assert len(res_go) >= 1
+
+        rs_code = "pub struct Config {}\nimpl Config {\npub fn new() -> Self { Self {} }\n}\n"
+        res_rs = temp_indexer.parse_polyglot_source(rs_code, "lib.rs", "p1", ".rs")
+        assert len(res_rs) >= 1

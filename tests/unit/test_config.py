@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from cli_agent.config import load_config
+from cli_agent.config import load_config, save_model_to_config
 
 
 @pytest.mark.unit
@@ -55,3 +55,23 @@ auto_approve = true
         monkeypatch.setenv("GEMINI_MODEL", "gemini-3.8-flash-override")
         cfg = load_config(config_path=cfg_file)
         assert cfg.model == "gemini-3.8-flash-override"
+
+    def test_save_model_to_config_new_file(self, tmp_path: Path):
+        cfg_file = tmp_path / "subdir" / "config.toml"
+        assert save_model_to_config("gemini-3.8-pro", config_path=cfg_file) is True
+        content = cfg_file.read_text(encoding="utf-8")
+        assert 'model = "gemini-3.8-pro"' in content
+
+    def test_save_model_to_config_existing_update(self, tmp_path: Path):
+        cfg_file = tmp_path / "config.toml"
+        cfg_file.write_text("[defaults]\nmodel = 'old-model'\nproject = 'test'\n", encoding="utf-8")
+        assert save_model_to_config("gemini-3.8-flash", config_path=cfg_file) is True
+        content = cfg_file.read_text(encoding="utf-8")
+        assert 'model = "gemini-3.8-flash"' in content
+        assert "old-model" not in content
+
+    def test_save_model_to_config_invalid_name_fallback(self, tmp_path: Path):
+        cfg_file = tmp_path / "config.toml"
+        assert save_model_to_config("Mock<Model>", config_path=cfg_file) is True
+        content = cfg_file.read_text(encoding="utf-8")
+        assert 'model = "gemini-3.8-flash"' in content

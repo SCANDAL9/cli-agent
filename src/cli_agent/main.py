@@ -1387,6 +1387,7 @@ class RichMarkdownStreamer:
             "read_file": "Read",
             "run_command": "Bash",
             "search_code": "Search",
+            "lsp_workspace_diagnostics": "LSP",
             "tdd_repair": "TDD",
             "mcp_call": "MCP",
         }
@@ -1690,6 +1691,7 @@ async def _run_interactive_session(
             "read_file": "Read",
             "run_command": "Bash",
             "search_code": "Search",
+            "lsp_workspace_diagnostics": "LSP",
             "tdd_repair": "TDD",
             "mcp_call": "MCP",
         }
@@ -2599,7 +2601,7 @@ async def _run_interactive_session(
                 " - [bold]/setup[/bold]: Launch interactive Google Cloud project and onboarding setup wizard\n"
                 " - [bold]/memories[/bold]: List persistent memories for current workspace\n"
                 " - [bold]/compact[/bold]: Compact conversation context\n"
-                " - [bold]/doctor[/bold]: Verify authentication, database, AST index, and workspace health\n"
+                " - [bold]/doctor[/bold]: Verify authentication, database, AST index, native accelerators, and workspace health\n"
                 " - [bold]/model <name>[/bold]: Switch or inspect model (↑/↓ model, ←/→ effort)\n"
                 " - [bold]/effort [low|medium|high][/bold]: Adjust real AI thinking effort (thinkingLevel)\n"
                 " - [bold]/index[/bold]: Re-index workspace code AST symbols and relations\n"

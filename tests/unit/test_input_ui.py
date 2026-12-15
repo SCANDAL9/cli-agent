@@ -127,6 +127,31 @@ def test_rich_tool_call_formatting() -> None:
     assert "pytest -v" in output2
 
 
+def test_rich_streamer_renders_terminal_edit_diff(monkeypatch) -> None:
+    from cli_agent import fast_tools
+
+    console = Console(record=True, width=100)
+    streamer = RichMarkdownStreamer(console=console)
+    observed = {}
+
+    def format_diff(path, before, after):
+        observed["payload"] = (path, before, after)
+        return "--- a/file.py\n+++ b/file.py\n@@ -1 +1 @@\n-old = 1\n+new = 2\n"
+
+    monkeypatch.setattr(fast_tools, "format_terminal_diff", format_diff)
+
+    streamer.on_tool_result(
+        "edit_file",
+        {"path": "file.py"},
+        {"path": "file.py", "before": "old = 1\n", "after": "new = 2\n"},
+    )
+
+    assert observed["payload"] == ("file.py", "old = 1\n", "new = 2\n")
+    output = console.export_text()
+    assert "old = 1" in output
+    assert "new = 2" in output
+
+
 def test_security_policy_rich_panel_confirm() -> None:
     with (
         patch("cli_agent.main.console.print") as mock_print,

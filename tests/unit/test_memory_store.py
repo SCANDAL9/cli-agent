@@ -117,3 +117,29 @@ class TestMemoryStore:
         # Fallback to dir name when not a git repo
         key = resolve_project_key(cwd=tmp_path)
         assert key == tmp_path.name
+
+    def test_consolidate_memories_deduplicates(self, temp_memory_store: MemoryStore):
+        store = temp_memory_store
+        store.save_memory(title="Dup Note", content="Exact content", project_key="proj-x")
+        store.save_memory(title="Dup Note", content="Exact content", project_key="proj-x")
+        store.save_memory(title="Unique Note", content="Other content", project_key="proj-x")
+
+        pruned = store.consolidate_memories(project_key="proj-x")
+        assert pruned == 1
+        recent = store.get_recent_memories(project_key="proj-x")
+        assert len(recent) == 2
+
+    def test_get_relevant_memories_dedup_and_query(self, temp_memory_store: MemoryStore):
+        store = temp_memory_store
+        store.save_memory(
+            title="Test Note", content="Relevant search keywords here", project_key="proj-y"
+        )
+        store.save_memory(
+            title="Test Note", content="Relevant search keywords here", project_key="proj-y"
+        )
+
+        results = store.get_relevant_memories(
+            query="keywords", project_key="proj-y", deduplicate=True
+        )
+        assert len(results) == 1
+        assert results[0]["title"] == "Test Note"

@@ -42,6 +42,8 @@ The improvement plan is decomposed into five dedicated technical specifications:
 | [04_cli_ux_and_dx.md](04_cli_ux_and_dx.md) | Developer Experience | `prompt_toolkit` integration, syntax highlighting, slash commands, config. |
 | [05_testing_quality_and_ci.md](05_testing_quality_and_ci.md) | Quality & Verification | Comprehensive test harness (pytest/asyncio), linting (Ruff), CI pipeline. |
 
+> **Scope clarification (2026-11-21):** This five-document breakdown is the original roadmap, not a completion inventory for later waves. Wave 6–8 proposals are maintained separately in [Wave 6](../wave6/00_wave6_executive_architecture.md), [Wave 7](../wave7/00_wave7_executive_architecture.md), and [Wave 8](../wave8/00_wave8_executive_architecture.md). Their implementation status, including existing partial foundations, is recorded in [the property-fuzz audit](06_property_fuzz_audit.md). Do not mark a whole wave complete merely because a related foundation already exists; Wave 7 is only partial.
+
 ---
 
 ## 3. Dependency Graph & Critical Path

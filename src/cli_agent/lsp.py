@@ -500,6 +500,7 @@ class HeadlessLSPManager:
         self._loop: asyncio.AbstractEventLoop | None = None
         self._thread: threading.Thread | None = None
         self._loop_ready = threading.Event()
+        self._init_task: asyncio.Task[None] | None = None
         self._is_stopped = False
         self._lock = threading.Lock()
         self._ensure_loop_started()
@@ -520,37 +521,40 @@ class HeadlessLSPManager:
         self._loop = loop
         asyncio.set_event_loop(loop)
         self._loop_ready.set()
+        self._init_task = loop.create_task(self._init_clients())
         loop.run_forever()
 
     async def _init_clients(self) -> None:
         if self._clients or self._is_stopped:
             return
 
+        async def _spawn_client(name: str, cmd: list[str]) -> HeadlessLSPClient | None:
+            c = HeadlessLSPClient(
+                server_name=name,
+                command=cmd,
+                workspace_root=self.workspace_root,
+            )
+            started = await c.start()
+            return c if started else None
+
+        tasks = []
         # 1. Discover ruff server
         ruff_bin = _find_executable("ruff")
         if ruff_bin:
-            client = HeadlessLSPClient(
-                server_name="ruff",
-                command=[ruff_bin, "server", "--preview"],
-                workspace_root=self.workspace_root,
-            )
-            started = await client.start()
-            if started:
-                self._clients.append(client)
+            tasks.append(_spawn_client("ruff", [ruff_bin, "server", "--preview"]))
 
         # 2. Discover pyright-langserver / basedpyright
         pyright_bin = _find_executable("pyright-langserver") or _find_executable(
             "basedpyright-langserver"
         )
         if pyright_bin:
-            client = HeadlessLSPClient(
-                server_name="pyright",
-                command=[pyright_bin, "--stdio"],
-                workspace_root=self.workspace_root,
-            )
-            started = await client.start()
-            if started:
-                self._clients.append(client)
+            tasks.append(_spawn_client("pyright", [pyright_bin, "--stdio"]))
+
+        if tasks:
+            spawned = await asyncio.gather(*tasks, return_exceptions=True)
+            for res in spawned:
+                if isinstance(res, HeadlessLSPClient):
+                    self._clients.append(res)
 
     @property
     def active_server_names(self) -> list[str]:
@@ -567,7 +571,13 @@ class HeadlessLSPManager:
         resolved_path = file_path.resolve()
         uri = resolved_path.as_uri()
 
-        await self._init_clients()
+        if self._init_task and not self._init_task.done():
+            try:
+                await asyncio.wait_for(asyncio.shield(self._init_task), timeout=2.0)
+            except Exception:
+                pass
+        elif not self._clients:
+            await self._init_clients()
 
         # 1. If AST syntax error exists, capture it immediately
         ast_diags = _fast_ast_syntax_check(resolved_path, content)
@@ -668,7 +678,7 @@ class HeadlessLSPManager:
                 server_names=["python-ast"],
             )
 
-        budget_sec = max(0.1, (timeout_ms / 1000.0) + 0.1)
+        budget_sec = max(1.0, (timeout_ms / 1000.0) + 1.0)
         fut = asyncio.run_coroutine_threadsafe(
             self.notify_and_collect_diagnostics(file_path, content, timeout_ms=timeout_ms),
             self._loop,
@@ -695,7 +705,13 @@ class HeadlessLSPManager:
             if self._loop and self._loop.is_running():
 
                 async def _stop_all() -> None:
-                    for client in self._clients:
+                    if self._init_task and not self._init_task.done():
+                        self._init_task.cancel()
+                        try:
+                            await self._init_task
+                        except (asyncio.CancelledError, Exception):
+                            pass
+                    for client in list(self._clients):
                         await client.stop()
                     self._clients.clear()
 
