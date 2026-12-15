@@ -1,0 +1,14 @@
+[workspace]
+members = [
+    "crates/embedding-core",
+    "crates/python-bindings",
+    "crates/python-bindings-b",
+    "crates/python-bindings-concurrency",
+    "crates/text-embedding-core",
+]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"

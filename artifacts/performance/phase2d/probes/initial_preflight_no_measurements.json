@@ -1,0 +1,222 @@
+{
+  "elapsed_wall_seconds": 1.6755605250073131,
+  "embedding_scaling": [],
+  "errors_and_skips": [
+    {
+      "case": "real_corpus_814",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "synthetic_repeated_814",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "synthetic_distinct_814",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "replicated_real_1000",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "synthetic_repeated_1000",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "synthetic_distinct_1000",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "replicated_real_5000",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "synthetic_repeated_5000",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "synthetic_distinct_5000",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "replicated_real_10000",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "synthetic_repeated_10000",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "synthetic_distinct_10000",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "replicated_real_50000",
+      "reason": "available memory below 738197504 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "synthetic_repeated_50000",
+      "reason": "available memory below 738197504 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "synthetic_distinct_50000",
+      "reason": "available memory below 738197504 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "real_corpus_814",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "synthetic_index_1000",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "synthetic_index_5000",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "synthetic_index_10000",
+      "reason": "available memory below 671088640 bytes",
+      "status": "skipped_preflight"
+    },
+    {
+      "case": "synthetic_index_50000",
+      "reason": "available memory below 738197504 bytes",
+      "status": "skipped_preflight"
+    }
+  ],
+  "finished_at_utc": "2026-11-29T00:15:25.674667+00:00",
+  "full_index_scaling": [],
+  "historical_phase2c_artifact_sha256_after": {
+    "learning.md": "341e1804bf6a218f367f98ffa8951803841575832753bb0203f4115943d2c44b",
+    "report.md": "39d24fa46037a19eba76b052db2ed5f33e78896d78a73e53442e6e9911453495",
+    "results.json": "8e71a527771331aef8be7ce646938bead7e85b2291b3c03efcb4908f66decb9a"
+  },
+  "historical_phase2c_artifact_sha256_before": {
+    "learning.md": "341e1804bf6a218f367f98ffa8951803841575832753bb0203f4115943d2c44b",
+    "report.md": "39d24fa46037a19eba76b052db2ed5f33e78896d78a73e53442e6e9911453495",
+    "results.json": "8e71a527771331aef8be7ce646938bead7e85b2291b3c03efcb4908f66decb9a"
+  },
+  "historical_phase2c_artifacts_unchanged": true,
+  "limits": {
+    "max_rss_bytes_per_child": 536870912,
+    "max_scratch_bytes_per_case": 536870912,
+    "max_total_wall_seconds": 1800,
+    "max_wall_seconds_per_child": 600,
+    "minimum_available_memory_bytes": 671088640,
+    "minimum_available_memory_large_case_bytes": 738197504,
+    "rss_measurement": "Linux /proc/<pid>/status VmRSS sampled by parent; brief peaks between polls may be missed",
+    "rss_sampling_interval_seconds": 0.05,
+    "temporary_location": "system temporary directory; no benchmark database/input is kept in the worktree"
+  },
+  "metadata": {
+    "architecture": "x86_64",
+    "branch": "feat/wave6-implementation",
+    "cargo_lock_sha256": "354d2354d30af4b4c1368b6002039e33a6cb75cf90efc4b6d171a11ebaa81768",
+    "commit": "70b75cdeeb0d4e4bdb5565d1ad51a8ef59af1bd1",
+    "cpu_model": null,
+    "dirty_path_count": 19,
+    "dirty_status_sha256": "ae51cef72d10da6a3b6defb10a6b8d907de62e8fa3bc82270524117a96e4a7d6",
+    "disk_available_at_start_bytes": 40519823360,
+    "load_frequency_thermal": {
+      "cpu_frequency_khz": 1600000,
+      "cpu_governor": "powersave",
+      "load_average_1_5_15": [
+        7.44091796875,
+        7.04833984375,
+        6.96142578125
+      ],
+      "platform": "Linux-6.18.57-x86_64-with-glibc2.44",
+      "processor": null,
+      "thermal_celsius": [
+        {
+          "sensor": "thermal_zone0",
+          "value": 20.0
+        },
+        {
+          "sensor": "thermal_zone1",
+          "value": 49.05
+        },
+        {
+          "sensor": "thermal_zone2",
+          "value": 49.05
+        },
+        {
+          "sensor": "thermal_zone3",
+          "value": 45.05
+        },
+        {
+          "sensor": "thermal_zone4",
+          "value": 44.05
+        },
+        {
+          "sensor": "thermal_zone5",
+          "value": 27.8
+        },
+        {
+          "sensor": "thermal_zone6",
+          "value": 49.05
+        },
+        {
+          "sensor": "thermal_zone7",
+          "value": 49.0
+        },
+        {
+          "sensor": "thermal_zone8",
+          "value": 49.0
+        },
+        {
+          "sensor": "thermal_zone9",
+          "value": 52.0
+        }
+      ]
+    },
+    "logical_cpu_count": 6,
+    "memory_available_at_start_bytes": 606494720,
+    "os": "Linux-6.18.57-x86_64-with-glibc2.44",
+    "phase0_commit": "cec42313b920a080076205cf10a395fe4baa74b7",
+    "python": {
+      "executable_basename": "python",
+      "unicode_database": "15.0.0",
+      "version": "3.12.15 (main, Oct 14 2026, 01:05:27) [Clang 23.1.3 ]"
+    },
+    "real_corpus_chunks": 814,
+    "real_corpus_files": 44,
+    "real_corpus_sha256": "f67585e0f39ac34fcd7d7e991360b497bdc3f2f1769a18e23b5998c69954f1cc",
+    "rust_toolchain_in_current_shell": "unavailable",
+    "rustc": null
+  },
+  "methodology": {
+    "checksums": "SHA-256 over length-prefixed f64 bit patterns; full-index checksum covers ordered persisted rows",
+    "dimensions": 64,
+    "embedding_warmups": "one unmeasured full-workload warmup through 10,000; none at 50,000",
+    "index_warmups": 0,
+    "iqr": "linearly interpolated Q3 minus Q1",
+    "mad": "median absolute deviation from sample median",
+    "p95": "nearest-rank; n=1 or n=2 is descriptive, not a reliable tail estimate",
+    "profiling": "No cProfile/tracemalloc runs are mixed into timed samples; RSS parent watchdog is used only as a safety guard and memory observation.",
+    "random_seed_base": 757081617,
+    "timing_blocks": "seeded randomized interleaving; a fresh worker process per variant/sample"
+  },
+  "schema": "cli-agent-phase2d-scalability/v1",
+  "started_at_utc": "2026-11-29T00:15:24.001318+00:00",
+  "status": "partial"
+}

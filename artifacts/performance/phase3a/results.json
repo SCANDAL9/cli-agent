@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "phase": "3A",
+  "status": "partial_safety_stop",
+  "decision": "Rust remains opt-in experimental; Python remains the default.",
+  "created_date": "2026-11-29",
+  "repository": {
+    "commit": "afd4cf2b7ac16321bd07eded806f9bf3d52b12b2",
+    "branch": "feat/wave6-implementation",
+    "worktree_was_dirty": true,
+    "unrelated_local_changes_preserved": true,
+    "root_pyproject_changed": false,
+    "cargo_lock_sha256": "8e199afc5671f8cc7d4c5570e7a7fa06a377493adb45314011f67acb012a24a7",
+    "phase3a_code_commit": "56820b8938198dc260dea7b7d28f8a1ff0a05bbe",
+    "phase3a_code_commit_message": "feat: add opt-in Rust embedding provider",
+    "phase3a_benchmark_commit": "c3f898a936f667cc508056aff27f7887a0955440",
+    "phase3a_benchmark_commit_message": "test: add Phase 3A application benchmark harness"
+  },
+  "environment": {
+    "os": "NixOS 26.11",
+    "kernel": "Linux 6.18.57",
+    "architecture": "x86_64",
+    "cpu": "13th Gen Intel Core i3-1305U",
+    "logical_cpus": 6,
+    "physical_memory_kib": 7832764,
+    "nix": "2.34.9",
+    "rustc": "1.99.1",
+    "cargo": "1.99.0",
+    "rustfmt": "1.10.0",
+    "clippy": "0.1.99",
+    "maturin": "1.15.0",
+    "active_nix_shell_python": "3.14.8",
+    "extension_target_python": "CPython 3.12.15",
+    "unicode_database": "15.0.0",
+    "pyo3": "0.30.1",
+    "sqlite": "3.53.1",
+    "tree_sitter": "0.26.0",
+    "tree_sitter_python": "0.25.0"
+  },
+  "corpora": {
+    "clean_head_813": {
+      "source_commit": "afd4cf2b7ac16321bd07eded806f9bf3d52b12b2",
+      "source_files": 44,
+      "source_bytes": 718405,
+      "source_sha256": "241fa879e167e01ef1356cc63cad5091e1d7467992ae91c512aa2fa6daa762c7",
+      "chunks": 813,
+      "used_for_pilot": true
+    },
+    "historical_dirty_814": {
+      "chunks": 814,
+      "source_sha256": "f67585e0f39ac34fcd7d7e991360b497bdc3f2f1769a18e23b5998c69954f1cc",
+      "used_in_phase3a": false,
+      "reason": "Historical local snapshot; kept separate from clean HEAD."
+    }
+  },
+  "native_build": {
+    "crate": "experiments/rust_embeddings/phase2c",
+    "profile": "release",
+    "wheel": "phase2c_native-0.1.0-cp312-cp312-manylinux_2_34_x86_64.whl",
+    "wheel_bytes": 279438,
+    "wheel_sha256": "0bbad61e67dc6d463ca47d193b78d5665711cad13c587af427d5fdb5ec70dd7e",
+    "compile_wall_seconds": 30.26,
+    "target_abi": "cp312-cp312; abi3 not enabled",
+    "tested_platform": "NixOS 26.11, Linux x86_64, host glibc 2.44 only",
+    "root_uv_build_unchanged": true,
+    "root_uv_build_clean_build_command": "nix develop ./experiments/rust_embeddings -c uv build --wheel --out-dir <temporary-directory>",
+    "root_package_wheel": {
+      "filename": "cli_agent-0.1.0-py3-none-any.whl",
+      "bytes": 197638,
+      "sha256": "2ab0777bd69ff8bdeee202de2cf0016d4bc596d19efb81236b8f180aefe56d4e",
+      "build_backend": "uv_build in uv isolated build environment",
+      "installed_with": "nix develop ./experiments/rust_embeddings -c uv pip install --target <temporary-directory> --no-deps <wheel>",
+      "runtime_python": "3.12.15",
+      "runtime_path_without_rustc": true,
+      "package_import": "passed from temporary install target",
+      "default_provider": "python",
+      "native_extension_loaded": false,
+      "full_cli_execution": "not run; application path exceeded the preserved 384 MiB cap before indexing",
+      "source_tree": "current dirty working tree; not a clean checkout"
+    },
+    "root_uv_build_build_verified": true,
+    "root_uv_build_source_tree": "current dirty working tree; not a clean checkout"
+  },
+  "verification": {
+    "focused_production_and_integration_tests": {
+      "command": "nix develop ./experiments/rust_embeddings -c .venv/bin/python -m pytest -q --no-cov -p no:cacheprovider tests/unit/test_search.py tests/unit/test_main_wave4.py tests/unit/test_embedding_provider_config.py tests/unit/test_rust_embedding_provider.py tests/unit/test_rust_provider_integration.py",
+      "result": "passed",
+      "passed": 42,
+      "post_correction": true
+    },
+    "experimental_python_suite": {
+      "command": "nix develop ./experiments/rust_embeddings -c .venv/bin/python -m pytest -q --no-cov -p no:cacheprovider experiments/rust_embeddings/tests",
+      "result": "passed",
+      "passed": 155
+    },
+    "python_path_without_rust_toolchain": {
+      "command": "PATH=/usr/bin:/bin .venv/bin/python -m pytest -q --no-cov -p no:cacheprovider tests/unit/test_embedding_provider_config.py tests/unit/test_rust_embedding_provider.py",
+      "result": "passed",
+      "passed": 19,
+      "rustc_on_path": false
+    },
+    "cargo_test_workspace_locked_offline": "passed: 13 Rust tests",
+    "cargo_fmt_check": "passed",
+    "cargo_clippy_all_targets_warnings_denied": "passed",
+    "cargo_release_build": "passed",
+    "maturin_cp312_release_build_and_import": "passed",
+    "optional_wheel_install_to_temporary_target": {
+      "command": "nix develop ./experiments/rust_embeddings -c uv pip install --no-deps --target <temp-dir> <cp312-wheel>",
+      "result": "passed",
+      "runtime_rustc_on_path": false,
+      "direct_python_rust_probe": "passed: four Unicode/ASCII inputs matched"
+    },
+    "direct_python_rust_exact_embedding_probe": {
+      "result": "passed",
+      "inputs": 8,
+      "cases": [
+        "empty",
+        "ASCII",
+        "Unicode case mapping",
+        "combining marks",
+        "non-Latin",
+        "camel/snake identifiers",
+        "isolated surrogate"
+      ],
+      "vector_dimensions": 64,
+      "equality": "exact Python list equality; persisted fixture test also compared serialized JSON rows"
+    },
+    "isolated_storage_search_parity_test": "passed: persisted row values and complete search results matched on a small fixture",
+    "root_package_wheel_install_without_toolchain": {
+      "result": "passed for build, temporary install, package/config import; full CLI workflow not run",
+      "command": "nix develop ./experiments/rust_embeddings -c uv build --wheel --out-dir <temporary-directory>; uv pip install --target <temporary-directory> --no-deps <wheel>",
+      "runtime_probe": "PATH=/usr/bin:/bin .venv/bin/python; imported installed package and config",
+      "rustc_on_runtime_path": false,
+      "native_extension_present_or_loaded": false,
+      "default_provider": "python",
+      "limitation": "No full CLI launch under the existing RSS ceiling; startup memory attribution remains unresolved.",
+      "source_tree": "current dirty working tree; not a clean checkout"
+    }
+  },
+  "independent_concurrency_verification": {
+    "initial_finding": "B1: a repeated Task.cancel() interrupted the shielded drain and released native-call tracking before the worker completed.",
+    "correction": "The adapter now continues awaiting the same shielded future through repeated cancellations; a regression test pins the behavior.",
+    "targeted_recheck": {
+      "result": "passed",
+      "command": "pytest tests/unit/test_rust_embedding_provider.py -k cancel",
+      "passed": 2,
+      "peak_aggregate_rss_kib": 150672,
+      "rss_cap_kib": 393216,
+      "scratch": "/tmp/phase3a-b1-recheck.RKeaM7"
+    },
+    "fresh_scratch_cargo_test": {
+      "result": "stopped_by_preserved_rss_cap",
+      "peak_aggregate_rss_kib": 393420,
+      "rss_cap_kib": 393216,
+      "exit_code": 125,
+      "retry_or_cap_increase": false,
+      "interpretation": "Resource-limited verification gap, not evidence of a Rust test failure."
+    },
+    "race_freedom_claim": "No universal race-freedom claim; only the named schedules were verified."
+  },
+  "application_benchmark": {
+    "status": "stopped_after_one_safety_cap_breach",
+    "planned_modes": [
+      "python_original",
+      "python_integrated",
+      "rust",
+      "shadow"
+    ],
+    "randomized_interleaving_seed": 20261129,
+    "completed_mode_repetitions": {
+      "python_original": 1,
+      "python_integrated": 0,
+      "rust": 0,
+      "shadow": 0
+    },
+    "reason": "The single Python-original pilot reported a process high-water RSS of 776696 KiB versus the preserved 393216 KiB (384 MiB) cap. No further modes or repetitions were run; the cap was not raised.",
+    "pilot": {
+      "mode": "python_original_default_provider",
+      "classification": "exploratory and invalid for comparative performance claims",
+      "indexed_chunks": 813,
+      "stored_rows": 813,
+      "source_files": 44,
+      "source_bytes": 718405,
+      "source_sha256": "241fa879e167e01ef1356cc63cad5091e1d7467992ae91c512aa2fa6daa762c7",
+      "index_wall_seconds": 2.812265965010738,
+      "index_cpu_seconds": 1.880917547,
+      "index_chunks_per_second": 289.0907226112576,
+      "incremental_index_seconds": 0.08378373199957423,
+      "incremental_index_chunks": 31,
+      "query_during_index_started_while_indexing": false,
+      "query_during_index_seconds": 0.07633151600020938,
+      "warm_query_median_seconds": 0.0698774539923761,
+      "heartbeat_samples": 1,
+      "heartbeat_max_delay_ms": 2720.3365479945205,
+      "process_rss_high_water_kib": 776696,
+      "rss_high_water_already_at_pre_index_sample_kib": 776696,
+      "persisted_data_sha256": "9655bb83b60a19bc87b3603d1fa0897c86878f75e479103396a8274391dff249",
+      "query_results_sha256": "bd4fefa53969d7d87b6e5cbf878e3544f5ac9ff7735471956d6434431659a151"
+    },
+    "limitations": [
+      "One pilot is not a median, p95, MAD, IQR, or stable baseline.",
+      "The high-water RSS attribution is not isolated; it was already over the cap after app imports/setup and before engine construction/indexing.",
+      "The pilot imported the dirty working-tree application, which contains unrelated pre-existing main.py changes; it is not a clean original-app baseline.",
+      "No Rust-vs-Python end-to-end performance or responsiveness claim is supported.",
+      "After the pilot, the harness was hardened to sample child RSS from process start and stop at the existing cap, with a second child-side preflight before engine work. This guard was not exercised by rerunning the workload; do not run the matrix until safe attributable headroom is established."
+    ]
+  },
+  "compatibility_and_rollback": {
+    "default_provider": "python",
+    "rust_opt_in": "CLI_AGENT_EMBEDDING_PROVIDER=rust or [embeddings].provider = 'rust'",
+    "shadow_opt_in": "CLI_AGENT_EMBEDDING_PROVIDER=shadow or [embeddings].provider = 'shadow'",
+    "storage_schema_changed": false,
+    "embedding_json_format_changed": false,
+    "known_fallback_reasons": [
+      "extension_missing",
+      "extension_incompatible",
+      "extension_api_incompatible",
+      "unsupported_input",
+      "unsupported_batch",
+      "oversized_input"
+    ],
+    "unexpected_native_compute_errors": "propagated in rust mode; logged and ignored for authoritative output in shadow mode",
+    "rollback": "Select Python or remove the optional extension; existing JSON-persisted vectors remain readable, with no migration required."
+  },
+  "historical_artifacts_overwritten": false,
+  "remote_operations": false
+}
